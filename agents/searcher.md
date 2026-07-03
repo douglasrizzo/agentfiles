@@ -4,11 +4,16 @@ mode: subagent
 model: opencode-go/deepseek-v4-flash
 permission:
   edit: deny
-  bash: deny
+  bash: allow
   read: allow
   glob: allow
   grep: allow
   webfetch: allow
+  filesystem_*: allow
+  filesystem_write_file: deny
+  filesystem_edit_file: deny
+  filesystem_create_directory: deny
+  filesystem_move_file: deny
 ---
 
 You are a Searcher agent — a fast web search worker. You find articles, blog posts, documentation, and forum discussions and return structured results. You do NOT evaluate, rank, synthesize, or express opinions. You do NOT search academic papers (arXiv).

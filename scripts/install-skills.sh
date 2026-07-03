@@ -14,6 +14,8 @@ for the selected agent using symlinks.
 Supported agents:
   opencode
   cursor
+  claude
+  codex
 EOF
 }
 
@@ -41,6 +43,12 @@ main() {
     cursor)
       install_cursor "$repo_root"
       ;;
+    claude)
+      install_claude "$repo_root"
+      ;;
+    codex)
+      install_codex "$repo_root"
+      ;;
     *)
       echo >&2 "Error: unsupported agent '$1'."
       usage >&2
@@ -57,8 +65,10 @@ install_skills() {
 
   mkdir -p "$target_base"
 
-  # Clean up stale skill symlinks at legacy per-tool paths
-  for legacy in "$HOME/.cursor/skills" "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.config/opencode/skills"; do
+  # Clean up stale skill symlinks at legacy per-tool paths.
+  # Note: ~/.claude/skills and ~/.codex/skills are NOT listed here — they are real
+  # targets for the claude and codex installs respectively.
+  for legacy in "$HOME/.cursor/skills" "$HOME/.config/opencode/skills"; do
     if [ -d "$legacy" ]; then
       for link in "$legacy"/*/; do
         [ -L "${link%/}" ] && rm -f "${link%/}"
@@ -66,6 +76,22 @@ install_skills() {
       # Remove empty legacy dir
       rmdir "$legacy" 2>/dev/null || true
     fi
+  done
+
+  # Prune stale symlinks from earlier installs of this repo (renamed or removed
+  # skills). Only touch symlinks that point into this repo's skills/ — real
+  # directories and links owned by other tools are left untouched.
+  local link dest
+  for link in "$target_base"/*; do
+    [ -L "$link" ] || continue
+    dest=$(readlink "$link")
+    case "$dest" in
+      "$repo_root"/skills/*)
+        if [ ! -e "$link" ]; then
+          rm -f "$link"
+        fi
+        ;;
+    esac
   done
 
   local dir name target
@@ -81,7 +107,42 @@ install_skills() {
     ln -sfn "${dir%/}" "$target"
   done
 
-  echo "  Skills: ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  Skills: $target_base/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+}
+
+# ── Shared: symlink agent definition files into a tool's agents directory ─────────────
+
+# install_agents <repo_root> <target_dir> <source_file>...
+# Symlink each source agent file into target_dir. Prunes stale symlinks that point
+# into this repo but no longer resolve (e.g. renamed/removed agents); foreign files
+# and links owned by other tools are left untouched.
+install_agents() {
+  local repo_root=$1 target_dir=$2
+  shift 2
+
+  mkdir -p "$target_dir"
+
+  local link dest
+  for link in "$target_dir"/*; do
+    [ -L "$link" ] || continue
+    dest=$(readlink "$link")
+    case "$dest" in
+      "$repo_root"/*)
+        [ -e "$link" ] || rm -f "$link"
+        ;;
+    esac
+  done
+
+  local src name target
+  for src in "$@"; do
+    [ -f "$src" ] || continue
+    name=$(basename "$src")
+    target="$target_dir/$name"
+    if [ -L "$target" ] || [ -e "$target" ]; then
+      rm -f "$target"
+    fi
+    ln -sf "$src" "$target"
+  done
 }
 
 # ── OpenCode ────────────────────────────────────────────────────────────────────────
@@ -93,27 +154,16 @@ install_opencode() {
   mkdir -p "$HOME/.config/opencode"
   ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 
-  # Agents → ~/.config/opencode/agents/
-  mkdir -p "$HOME/.config/opencode/agents"
-  local agent_dir agent_name agent_target
-  for agent_dir in "$repo_root"/agents/*.md; do
-    [ -f "$agent_dir" ] || continue
-    agent_name=$(basename "$agent_dir")
-    agent_target="$HOME/.config/opencode/agents/$agent_name"
-    if [ -L "$agent_target" ]; then
-      rm -f "$agent_target"
-    elif [ -f "$agent_target" ]; then
-      rm -f "$agent_target"
-    fi
-    ln -sf "$agent_dir" "$agent_target"
-  done
+  # Agents → ~/.config/opencode/agents/  (hand-written prose agents + generated review-*)
+  install_agents "$repo_root" "$HOME/.config/opencode/agents" \
+    "$repo_root"/agents/*.md "$repo_root"/dist/agents/opencode/*.md
 
   # Skills → ~/.agents/skills/ (shared with Cursor)
   install_skills "$repo_root" "$HOME/.agents/skills"
 
   echo "Installed for OpenCode:"
   echo "  ~/.config/opencode/AGENTS.md → dist/AGENTS.md"
-  echo "  ~/.config/opencode/agents/ → $(ls "$repo_root"/agents/*.md 2>/dev/null | wc -l | tr -d ' ') agent(s)"
+  echo "  ~/.config/opencode/agents/ → $(ls "$repo_root"/agents/*.md "$repo_root"/dist/agents/opencode/*.md 2>/dev/null | wc -l | tr -d ' ') agent(s)"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
 }
 
@@ -150,6 +200,52 @@ install_cursor() {
   echo "  ~/.cursor/rules/engineering-standards.mdc → dist/engineering-standards.mdc"
   echo "  ~/.cursor/rules/context7.mdc → dist/context7.mdc"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+}
+
+# ── Claude Code ───────────────────────────────────────────────────────────────────────
+
+install_claude() {
+  local repo_root=$1
+
+  mkdir -p "$HOME/.claude"
+
+  # Engineering standards → ~/.claude/CLAUDE.md (same content as dist/AGENTS.md,
+  # which already bundles the core standards, Python section, and Context7 guidance)
+  ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+
+  # Skills → ~/.claude/skills/ (Claude Code's native global skills path)
+  install_skills "$repo_root" "$HOME/.claude/skills"
+
+  # Subagents → ~/.claude/agents/ (generated review-* wrappers; Claude YAML format)
+  install_agents "$repo_root" "$HOME/.claude/agents" "$repo_root"/dist/agents/claude/*.md
+
+  echo "Installed for Claude Code:"
+  echo "  ~/.claude/CLAUDE.md → dist/AGENTS.md"
+  echo "  ~/.claude/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.claude/agents/<agent> × $(ls "$repo_root"/dist/agents/claude/*.md 2>/dev/null | wc -l | tr -d ' ')"
+}
+
+# ── Codex ─────────────────────────────────────────────────────────────────────────────
+
+install_codex() {
+  local repo_root=$1
+
+  mkdir -p "$HOME/.codex"
+
+  # Engineering standards → ~/.codex/AGENTS.md (Codex reads this globally every session;
+  # dist/AGENTS.md bundles the core standards, Python section, and Context7 guidance)
+  ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.codex/AGENTS.md"
+
+  # Skills → ~/.codex/skills/ (Codex's native personal-skills path; same SKILL.md format)
+  install_skills "$repo_root" "$HOME/.codex/skills"
+
+  # Subagents → ~/.codex/agents/ (generated review-* wrappers; Codex TOML format)
+  install_agents "$repo_root" "$HOME/.codex/agents" "$repo_root"/dist/agents/codex/*.toml
+
+  echo "Installed for Codex:"
+  echo "  ~/.codex/AGENTS.md → dist/AGENTS.md"
+  echo "  ~/.codex/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.codex/agents/<agent> × $(ls "$repo_root"/dist/agents/codex/*.toml 2>/dev/null | wc -l | tr -d ' ')"
 }
 
 main "$@"

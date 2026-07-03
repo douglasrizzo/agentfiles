@@ -1,11 +1,11 @@
 ---
 description: Answers technical questions, explains code, compares tools, and brainstorms solutions — no implementation or planning
 mode: all
-model: opencode-go/deepseek-v4-pro
+model: opencode-go/minimax-m3
 temperature: 0.4
 permission:
   edit: deny
-  bash: deny
+  bash: allow
   read: allow
   glob: allow
   grep: allow

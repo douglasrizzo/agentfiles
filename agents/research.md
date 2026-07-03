@@ -1,10 +1,10 @@
 ---
 description: Finds and synthesizes academic papers, blog posts, and technical sources. Use for literature searches, finding implementation techniques, or gathering source material on specific topics.
 mode: all
-model: opencode-go/deepseek-v4-pro
+model: opencode-go/minimax-m3
 permission:
   edit: deny
-  bash: deny
+  bash: allow
   read: allow
   glob: allow
   grep: allow
@@ -12,7 +12,6 @@ permission:
   websearch: allow
   question: allow
   task: allow
-  arxiv_*: allow
   filesystem_*: allow
   filesystem_write_file: deny
   filesystem_edit_file: deny
