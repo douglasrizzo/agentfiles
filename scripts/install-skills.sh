@@ -215,6 +215,8 @@ install_cursor() {
 install_claude() {
   local repo_root=$1
 
+  mkdir -p "$HOME/.claude"
+
   # Engineering standards → ~/.claude/CLAUDE.md (core standards, Python section, and RTK;
   # Context7 guidance comes from the Context7 MCP server itself)
   ln -sf "$repo_root/dist/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
