@@ -215,11 +215,9 @@ install_cursor() {
 install_claude() {
   local repo_root=$1
 
-  mkdir -p "$HOME/.claude"
-
-  # Engineering standards → ~/.claude/CLAUDE.md (same content as dist/AGENTS.md,
-  # which already bundles the core standards, Python section, and Context7 guidance)
-  ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+  # Engineering standards → ~/.claude/CLAUDE.md (core standards, Python section, and RTK;
+  # Context7 guidance comes from the Context7 MCP server itself)
+  ln -sf "$repo_root/dist/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 
   # Remove the retired Python idiom examples rule from previous installs
   if [ -L "$HOME/.claude/rules/python-examples.md" ]; then
@@ -237,7 +235,7 @@ install_claude() {
   install_agents "$repo_root" "$HOME/.claude/agents" "$repo_root"/dist/agents/claude/*.md
 
   echo "Installed for Claude Code:"
-  echo "  ~/.claude/CLAUDE.md → dist/AGENTS.md"
+  echo "  ~/.claude/CLAUDE.md → dist/CLAUDE.md"
   echo "  ~/.claude/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
   echo "  ~/.claude/review-checklists → checklists/"
   echo "  ~/.claude/agents/<agent> × $(ls "$repo_root"/dist/agents/claude/*.md 2>/dev/null | wc -l | tr -d ' ')"
