@@ -156,9 +156,10 @@ symlink into `dist/CLAUDE.md` and is lost on the next build. The RTK notes Claud
 in `fragments/rtk.md`.
 
 Claude Code gets native `review-*` subagents (read-only, generated from
-`agents/review-agents.tsv`) plus the `review-*` skills that hold the checklists. The
-`review-code` skill spawns the subagents for the chosen depth in parallel, then verifies and
-triages their findings. The prose agents (`ask`/`research`/`searcher`) remain OpenCode-only.
+`agents/review-agents.tsv`) that read their checklists from `~/.claude/review-checklists`.
+The `review-code` skill spawns the subagents for the chosen depth in parallel, then verifies
+and triages their findings. The prose agents (`ask`/`research`/`searcher`) remain
+OpenCode-only.
 
 ### Codex (global, one-time)
 
