@@ -1,12 +1,3 @@
----
-name: review-data-safety
-description: >-
-  Checklist for reviewing data-pipeline safety: DataLoader configuration, multiprocessing,
-  file/image validation, transforms, normalization, and timm config. Use when reviewing
-  data-loading code directly, or when review-code / the review-data-safety subagent
-  delegates. Returns a structured list of findings.
----
-
 # Review data pipeline safety
 
 Scope is everything between raw bytes and the model input tensor — DataLoader

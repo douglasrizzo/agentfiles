@@ -1,86 +1,95 @@
 ---
 name: review-code
 description: >-
-  Reviews existing Python code for quality and correctness: checks canonical idiom
-  usage, DRY violations, module organization, naming, and design pattern opportunities.
-  Makes improvements and updates affected tests. Use when the user asks to review,
-  improve, clean up, simplify, or restructure code without adding new behavior.
+  Reviews code changes at a chosen depth (quick, standard, deep): the local branch or
+  working tree, or a GitHub pull request. Runs tiered review subagents in parallel,
+  verifies and triages their findings, then fixes them in the user's own code or reports
+  them (posting via pr-post) for someone else's PR. Use when the user asks to review code,
+  a branch, a diff, or a PR, and as the self-review step before calling a code change done
+  or opening a PR.
 ---
 
 # Review code
 
-## 1. Align
+One process for every review: uncommitted work, a feature branch before its PR, or an open
+pull request.
 
-- Read **project** `.cursor/rules/project-context.mdc`, `AGENTS.md`, and/or `CLAUDE.md` if present.
-- Global design and tooling expectations are in the engineering standards (`AGENTS.md` / `CLAUDE.md`).
+## Depths
 
-## 2. Read and understand
+Each depth includes the ones above it.
 
-- Read the full target code (file, class, or function as specified).
-- Map callers and callees, shared state, and side effects (I/O, globals, mutation).
-- Note tests that lock the current behavior before touching anything.
+| Depth | Subagents | Checklists | What they read | When |
+|---|---|---|---|---|
+| `quick` | `review-quick` | conventions, python, types | The diff and the project's instruction files | Every code change, before it is called done or committed |
+| `standard` | + `review-correctness`, `review-domain` | + correctness; ml-safety, data-safety, bigquery-sql | + enclosing functions, callers, tests | Before opening a PR; default when reviewing a PR |
+| `deep` | + `review-design` | + the **review-architecture** skill | + the rest of the repository | When asked, or for large or risky diffs (new modules, data or serving paths) |
 
-## 3. Evaluate
+- Use the depth the user names; otherwise pick it from the **When** column.
+- **Skip a depth already run in this session** on the same commit with no edits since, and
+  say so in the summary. When going deeper after an earlier pass, spawn only the new
+  depth's subagents.
+- **Skip the review** when the diff touches no source code (docs, notebooks, config only).
 
-Run **six review lenses**, each backed by a skill that carries the full checklist. Select
-which lenses apply (see the SQL rule below), then run them **however your harness allows**:
+## 1. Get the diff
 
-- **If your harness supports subagents** (OpenCode `task(subagent_type=…)`, Claude Code's
-  Task/Agent tool, Codex subagents), spawn one per applicable lens **in parallel** so they
-  run concurrently. Give each the full diff (or changed-file list) and a one-line project
-  context. Subagent names match the skill names below (`review-types`, `review-architecture`,
-  …) — the `review-*` subagents are installed on OpenCode, Claude, and Codex. On Codex,
-  spawn them explicitly (it does not auto-delegate by description like Claude does).
-- **Otherwise**, work through each applicable skill's checklist yourself, **one lens at a
-  time**, reading `~/.agents/skills/<name>/SKILL.md` (or `~/.claude/skills/<name>/SKILL.md`)
-  and applying it to the diff. Collect findings before moving to the next lens.
+- **Local:** the base is the branch the work will merge into (the repo's default branch, e.g.
+  `dev`; ask if unclear). The diff is `git diff <base>...HEAD` plus `git diff HEAD` for
+  uncommitted changes.
+- **Pull request:** read `gh pr view <n> --json title,body,author,baseRefName,headRefName`,
+  `gh pr diff <n>`, and `gh pr checks <n>`; note failing checks up front. For `standard` and
+  `deep`, check the PR head out in a separate worktree so the subagents read the PR's code
+  without touching the user's tree:
+  `git fetch origin pull/<n>/head && git worktree add <scratch>/pr-<n> FETCH_HEAD`. Remove the
+  worktree when done.
+- **Intent:** for a PR, its title and description; flag a missing or vague description and
+  changes unrelated to it. For local work, what the user asked for in this session.
 
-Either way, the checklist lives in the skill — this orchestrator only selects lenses,
-routes the diff, and merges results.
+## 2. Run the subagents
 
-**Only include `review-bigquery-sql` when the diff touches `.sql` files or Python files with BigQuery patterns** (`client.query`, `QueryJobConfig`, `query_parameters`, large f-string SQL blocks). Skip it for pure application-code reviews.
+- Spawn the depth's subagents **in one message** so they run in parallel. Give each the diff
+  command, the directory holding the code, the changed files, and the intent in two or three
+  sentences.
+- Spawn `review-domain` only when the diff touches its areas, and name the checklists that
+  apply: `ml-safety` (models, training loops, Lightning modules, training configs),
+  `data-safety` (datasets, dataloaders, transforms, image I/O), `bigquery-sql` (`.sql` files,
+  or code that builds or runs BigQuery queries).
+- **Without subagents** (Cursor, or a harness that lacks them), apply the depth's checklists
+  yourself, one subagent's set at a time, collecting findings before moving on. They live in
+  `review-checklists/<name>.md` beside the skills directory (`~/.agents/`, `~/.claude/`, or
+  `~/.codex/`). On Codex, spawn the subagents explicitly; it does not delegate by
+  description.
 
-### Review lenses
+## 3. Triage
 
-| Skill | Scope | Example checks |
-|---|---|---|
-| `review-types` | Type annotations, `Optional`, `TYPE_CHECKING`, `Any` | `Callable[...] \| None` when runtime rejects `None` |
-| `review-architecture` | Module placement, DRY, thin entrypoints, patterns, YAGNI, dead/duplicate code | Business logic in `cli/`, `forward()` vs `training_step()` separation |
-| `review-python` | Idiomatic Python, naming, docstrings | f-strings, `pathlib`, entry-point guards, `@dataclass`/`Enum` |
-| `review-ml-safety` | Training pipeline: forward contract, optimizer, Lightning hooks, reproducibility, config, logging, SQL | `squeeze()` axis safety, `model.eval()`, `save_hyperparameters()`, `bf16-mixed` |
-| `review-data-safety` | Data pipeline: DataLoader, multiprocessing, file validation, transforms, normalization, timm config | `pin_memory`, worker seeds, transform order, augmentation leakage, gRPC lazy-init |
-| `review-bigquery-sql` | BigQuery SQL in `.sql` files and Python: safety, performance, cost, correctness | String interpolation, `SELECT *`, partition filters, `LIMIT`/`ORDER BY`, `UNION ALL`, parameterization |
+The subagents' findings are candidates; you hold the context to judge them.
 
-### After all lenses return
+1. **Deduplicate** findings that point at the same line or mechanism.
+2. **Verify** each one by re-reading the cited lines. Drop a finding only when the code shows
+   it is wrong or handled elsewhere, and keep the reason.
+3. **Decide** each one: **fix**, **skip** (with a one-line reason), or **ask** (the user's
+   call: behavior changes, public API, module structure, call signatures).
+4. **Order** by severity: correctness and data safety, training safety, SQL, design, then
+   conventions and style. Issues outside the diff are noted as pre-existing, not fixed.
 
-- **Deduplicate** — the same issue may be caught by multiple lenses (e.g., `if not x` flagged by both `review-types` and `review-data-safety`; SQL injection flagged by both `review-ml-safety` and `review-bigquery-sql`). Merge into one finding under the most relevant category.
-- **Prioritize** — order by severity: data safety > training safety > bigquery SQL > architecture > types > style.
-- **Present** — grouped by category, each finding with file:line, issue description, and suggested fix.
-- **Pre-existing issues** — note them as "pre-existing, not in scope" and skip them unless the user asks to fix them.
+## 4a. Own code: fix
 
-The original evaluation lenses (canonical idioms, DRY, module organization, design patterns, naming) are covered by these skills — do not re-evaluate manually what they already checked.
+Local work, and the user's own PRs (author matches `gh api user -q .login`) with their branch
+checked out.
 
-## 4. Plan and confirm
+- Fix the accepted findings in small steps; get confirmation on the **ask** items first.
+- Update tests for changed behavior. If the reviewed code has no tests, note it as a
+  follow-up (use **test-write** if the user asks).
+- Rerun the tests, linter, and type checker. Re-review only if the fixes were large.
 
-- Present findings as a prioritized list: what you will change and what you will leave alone and why.
-- For changes that affect public API, module structure, or call signatures, **wait for user confirmation** before proceeding.
+## 4b. Someone else's PR: report
 
-## 5. Implement
+Never edit the PR's branch. Group the findings as **Must fix** (correctness, security,
+missing tests for new behavior), **Should fix** (design, DRY, conventions), and **Consider**
+(minor). Present them to the user; post only on request, through **pr-post** (pending review
+by default).
 
-- Apply changes in small, reviewable steps.
-- Update imports and re-exports after any moves.
-- Run the **formatter** on all touched files.
+## 5. Close
 
-## 6. Update tests
-
-- For any behavior or call signature that changed, update existing tests to match.
-- If tests are absent for the reviewed code, note this as a follow-up rather than adding tests silently — use **test-write** if the user asks.
-
-## 7. Validate
-
-- Run **linter/type checker**; fix new issues introduced by your changes. Fall back to user-level configs (`~/.config/ruff/ruff.toml`, `~/.config/ty/ty.toml`) if no project config exists. Also run `uv run pylint <package>`; the global baseline is `~/.config/pylintrc` and project-level `[tool.pylint.*]` in `pyproject.toml` overrides it.
-- Run **tests**; all pre-existing tests must still pass.
-
-## 8. Close
-
-- Summarize what changed, what was left alone and why, and any recommended follow-ups.
+Report the depth run and the findings fixed, skipped (with reasons), and awaiting the user,
+plus follow-ups. End with `Reviewed at <depth> on <short sha>` so a later pass in this
+session knows what already ran.

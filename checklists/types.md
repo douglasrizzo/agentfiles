@@ -1,12 +1,3 @@
----
-name: review-types
-description: >-
-  Checklist for reviewing Python type annotations for correctness, tightness, and project
-  conventions (Optional guards, TYPE_CHECKING, Any, built-in generics, ANN compliance).
-  Use when reviewing type hints directly, or when review-code / the review-types subagent
-  delegates. Returns findings with file:line references; does not propose code changes.
----
-
 # Review type annotations
 
 Check the given diff or file list for type-hint issues against the conventions below.
@@ -15,15 +6,18 @@ changes — just identify issues.
 
 ## Checks
 
+Items tagged *(ruff …)* are enforced by those rules when the project enables them; skip them
+in that case.
+
 1. **Callable type accuracy** — does `Callable[[Image.Image], Tensor]` match what's actually passed? Does `| None` appear where the runtime rejects `None`? Does a parameter typed as `Optional` have a runtime guard that narrows it?
 
-2. **`from __future__ import annotations`** — is it present at the top of every `.py` file that uses type hints? Flag files missing it.
+2. **`from __future__ import annotations`** *(ruff I002 with `required-imports`)* — is it present at the top of every `.py` file that uses type hints? Flag files missing it.
 
-3. **`TYPE_CHECKING` guards** — are type-only imports guarded by `if TYPE_CHECKING:`? Are runtime imports accidentally inside the guard?
+3. **`TYPE_CHECKING` guards** *(ruff TC001–TC004)* — are type-only imports guarded by `if TYPE_CHECKING:`? Are runtime imports accidentally inside the guard?
 
 4. **`Any` usage** — where is `Any` used, and is it justified (bridging untyped external code like timm's `create_transform(**kwargs)` signature)? Flag `Any` that could be narrowed.
 
-5. **ANN compliance** — are public function signatures and methods annotated? `__init__` and `__str__`/`__repr__` are exempt.
+5. **ANN compliance** *(ruff ANN)* — are public function signatures and methods annotated? `__init__` and `__str__`/`__repr__` are exempt.
 
 6. **`if x is None` vs `if not x`** — when `None` and `[]`/`""`/`0` have different semantics, does the code use the correct form? Flag `if not items` when `items` can be `None` or `[]` with different meanings.
 

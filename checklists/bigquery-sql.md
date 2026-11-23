@@ -1,12 +1,3 @@
----
-name: review-bigquery-sql
-description: >-
-  Checklist for reviewing BigQuery SQL in .sql files and in Python that constructs or
-  executes queries: safety, performance, cost, and correctness. Use when reviewing SQL
-  directly, or when review-code / the review-bigquery-sql subagent delegates. Returns a
-  structured list of findings.
----
-
 # Review BigQuery SQL
 
 Check the given diff or file list for BigQuery SQL issues in both `.sql` files and Python
@@ -53,7 +44,7 @@ code that constructs or executes queries. Return a structured list of findings.
 
 13. **`COUNT(DISTINCT high_cardinality_column)` without approximation** — flag `COUNT(DISTINCT ...)` on columns known to be high-cardinality (item IDs, user IDs) and suggest `APPROX_COUNT_DISTINCT(...)` when exact precision (~1% error) is acceptable. Exact `COUNT(DISTINCT)` requires a full shuffle + sort.
 
-14. **Inconsistent project IDs** — in Python code, flag `bigquery.Client(project=...)` that uses a different project than the rest of the codebase. The primary project should be centralized.
+14. **Inconsistent project IDs** — in Python code, flag `bigquery.Client(project=...)` that uses a different project than the rest of the codebase. The project ID should come from one config value or constant.
 
 15. **Duplicate query logic** — flag the same `CASE` expression or CTE pattern appearing in multiple files. Label definitions and shared row filters are common duplication targets.
 

@@ -2,11 +2,11 @@
 name: review-architecture
 description: >-
   Checklist for reviewing module organization, DRY, thin entrypoints, single
-  responsibility, YAGNI, extraction discipline, and design-pattern appropriateness — plus a
-  catalog of Python/ML patterns (Strategy, registry, factory, callbacks, adapters) and when
-  to apply them proactively vs after smells. Use when reviewing structure/patterns, when
-  designing or refactoring a non-trivial feature, or when review-code / the
-  review-architecture subagent delegates.
+  responsibility, YAGNI, extraction discipline, design-pattern appropriateness, and
+  training/serving parity — plus a catalog of Python/ML patterns (Strategy, registry,
+  factory, callbacks, adapters) and when to apply them proactively vs after smells. Use when
+  reviewing structure/patterns, when designing or refactoring a non-trivial feature, or when
+  review-code or its review-design subagent delegates.
 ---
 
 # Review architecture and design patterns
@@ -28,27 +28,27 @@ Read `AGENTS.md` / `CLAUDE.md` from the project root for:
 
 1. **Module placement** — is each function/class in the module that matches its concern? Example: transform-building logic belongs in `transforms/`, not in `models/` or `cli/`. Flag misplaced symbols.
 
-2. **Thin entrypoints** — do CLI entry points contain business logic, or do they only parse config and delegate? Flag business logic in entrypoints.
+2. **Thin entrypoints** — do CLI entry points (e.g. `cli/*.py`, `__main__.py`) contain business logic, or do they only parse config and delegate? Flag business logic in entrypoints.
 
 3. **DRY** — is the same logic implemented in more than one place? Scan across the diff and existing code for duplicated patterns. Pay special attention to entry points and library modules that build the same objects, such as a training CLI and the training library both building transforms.
 
-4. **`__init__.py` discipline** — are package-level `__init__.py` files limited to re-exports? No heavy logic, no new classes/functions defined there. Flag heavy `__init__.py` content.
+4. **Single responsibility** — are functions/classes doing more than one thing? Flag a function that both builds transforms AND configures a dataloader, or a class that mixes model logic and data loading.
 
-5. **Single responsibility** — are functions/classes doing more than one thing? Flag a function that both builds transforms AND configures a dataloader, or a class that mixes model logic and data loading.
+5. **Pattern appropriateness** — plain functions over classes unless complexity warrants it. Composition over inheritance. Flag premature abstractions, unnecessary base classes, or patterns applied before the complexity justifies them. See the **Patterns reference** below for the smell → pattern mapping.
 
-6. **Pattern appropriateness** — plain functions over classes unless complexity warrants it. Composition over inheritance. Flag premature abstractions, unnecessary base classes, or patterns applied before the complexity justifies them. See the **Patterns reference** below for the smell → pattern mapping.
+6. **YAGNI** — are there parameters, base classes, or abstraction layers for hypothetical future needs? Flag unused parameters, dead code paths, or abstractions with only one implementation.
 
-7. **YAGNI** — are there parameters, base classes, or abstraction layers for hypothetical future needs? Flag unused parameters, dead code paths, or abstractions with only one implementation.
+7. **Lightning callbacks for cross-cutting concerns** — checkpointing, early stopping, LR monitoring, and progress reporting belong in callbacks (via `Trainer(callbacks=[...])`), not intertwined in the LightningModule. Flag training logic embedded in the model that could be a callback.
 
-8. **Lightning callbacks for cross-cutting concerns** — checkpointing, early stopping, LR monitoring, and progress reporting belong in callbacks (via `Trainer(callbacks=[...])`), not intertwined in the LightningModule. Flag training logic embedded in the model that could be a callback.
+8. **`forward()` vs `training_step()` separation** — `forward()` is for inference/prediction and should only contain the model's forward pass. Training logic (loss computation, metrics, logging) belongs in `training_step`. Flag training logic in `forward()` that should be in `training_step`.
 
-9. **`forward()` vs `training_step()` separation** — `forward()` is for inference/prediction and should only contain the model's forward pass. Training logic (loss computation, metrics, logging) belongs in `training_step`. Flag training logic in `forward()` that should be in `training_step`.
-
-10. **Extraction discipline** — per `AGENTS.md`, extract a helper "when a function is too long and splits naturally, or when the logic is reused." Flag violations in both directions:
+9. **Extraction discipline** — per `AGENTS.md`, extract a helper "when a function is too long and splits naturally, or when the logic is reused." Flag violations in both directions:
     - **Over-extraction**: a private function (~5 lines or fewer) called exactly once with no meaningful docstring or readability benefit — it should be inlined. Premature abstraction adds indirection without reducing conceptual load.
     - **Under-extraction**: a public function with no external callers — it should be made private (`_` prefix). Scan imports across the package and outside callers to confirm. Do NOT suggest inlining public functions; `_`-prefix them instead so the API surface stays deliberate.
 
-11. **Dead and duplicate code** — flag symbols with no callers (functions, classes, constants defined but never used across the package) and near-identical blocks that should be extracted to a shared helper. Verify callers with a repo-wide search before recommending deletion — registries, dispatch tables, CLI entrypoints, pytest fixtures, and string-invoked symbols escape static reasoning. Group findings by probable fix: **delete**, **extract helper**, **merge**, or **inline**.
+10. **Dead and duplicate code** — flag symbols with no callers (functions, classes, constants defined but never used across the package) and near-identical blocks that should be extracted to a shared helper. Verify callers with a repo-wide search before recommending deletion — registries, dispatch tables, CLI entrypoints, pytest fixtures, and string-invoked symbols escape static reasoning. Group findings by probable fix: **delete**, **extract helper**, **merge**, or **inline**.
+
+11. **Training/serving parity** — when the diff changes how data is selected, labeled, decoded, or preprocessed on one side (training or serving), find the code that does the same on the other side and check they still agree; flag drift. When the change alters the inputs or the population a deployed model sees, flag that its thresholds or calibration may need revisiting.
 
 ## Patterns reference
 

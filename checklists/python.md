@@ -1,12 +1,3 @@
----
-name: review-python
-description: >-
-  Checklist for reviewing Python code for idiomatic style, naming, docstring format, and
-  docstring accuracy (types vs annotations, missing/extra params, return/raises mismatches).
-  Use when reviewing Python style directly, or when review-code / the review-python
-  subagent delegates. Returns a structured list of findings.
----
-
 # Review Python style
 
 Check the given diff for idiomatic Python violations, naming issues, docstring format
@@ -15,32 +6,35 @@ type mismatches). Return a structured list of findings.
 
 ## Checks
 
+Items tagged *(ruff …)* are enforced by those rules when the project enables them; skip them
+in that case.
+
 ### Idiomatic Python
 
-1. **Comprehensions over loops** — `[x * 2 for x in items]` not manual loop-append. Single-line only; multi-line logic is fine as a loop.
-2. **Builtins over custom** — `any`, `all`, `sum`, `min`, `max`, `sorted`, `enumerate`, `zip` before writing a manual loop.
+1. **Comprehensions over loops** *(ruff PERF401, C4)* — `[x * 2 for x in items]` not manual loop-append. Single-line only; multi-line logic is fine as a loop.
+2. **Builtins over custom** *(ruff SIM110)* — `any`, `all`, `sum`, `min`, `max`, `sorted`, `enumerate`, `zip` before writing a manual loop.
 3. **Standard library first** — check `itertools`, `functools`, `collections`, `contextlib`, `pathlib` before writing a utility.
-4. **f-strings** — always f-strings for interpolation, never `.format()` or `%`.
-5. **`pathlib` over `os.path`** — `pathlib.Path` for all filesystem operations.
+4. **f-strings** *(ruff UP031, UP032)* — always f-strings for interpolation, never `.format()` or `%`.
+5. **`pathlib` over `os.path`** *(ruff PTH)* — `pathlib.Path` for all filesystem operations.
 6. **Guard clauses** — early returns to flatten nested `if` blocks.
 7. **`@dataclass` / `NamedTuple`** — for data-holding classes, not manual `__init__`.
 8. **`Enum` over string/int constants** — for symbolic sets of values.
 9. **Entry-point guard** — on macOS and Windows, `spawn()` is the default multiprocessing start method. Scripts that use `num_workers > 0` or multi-GPU training MUST protect top-level code with `if __name__ == "__main__":`. Flag missing guards when multiprocessing is used.
-10. **`@dataclass` / `Enum` for config values** — symbolic sets of values (e.g., transform backend `"timm"` vs `"torchvision"`, image types) should use `Enum`. Data-holding configuration containers should use `@dataclass` over plain `dict`. Flag bare string constants and `dict` configs where typed structures add safety.
+10. **`@dataclass` / `Enum` for config values** — symbolic sets of values (e.g., a backend name like `"timm"` vs `"torchvision"`, image types) should use `Enum`. Data-holding configuration containers should use `@dataclass` over plain `dict`. Flag bare string constants and `dict` configs where typed structures add safety.
 
 ### Naming
 
 - **Concise over verbose** — names should not repeat the module or class context. Example: a member of `RandomResizedCrop` doesn't need a `random_crop_` prefix on parameters.
-- **No redundant prefixes** — `build_augmentation_pipeline` is fine in the `augmentations` module; `AugmentationPipelineBuilder` or `build_myproject_augmentation_pipeline` is not.
+- **No redundant prefixes** — `build_augmentation_pipeline` is fine in the `augmentations` module; `AugmentationPipelineBuilder` or `build_training_augmentation_pipeline` is not.
 
 ### Docstrings
 
-#### Format
+#### Format *(ruff D)*
 
-- **Docstring convention** — follow the convention the project's Ruff config sets (`[tool.ruff.lint.pydocstyle] convention`).
+- **Convention** — follow the project's docstring style (e.g. `[tool.ruff.lint.pydocstyle] convention`).
 - **Public APIs** — one-line summary; then `Parameters`, `Returns`, `Raises` sections with dashed underlines and consistent indentation.
 - **Format** — type information in parameter descriptions, consistent indentation.
-- **Ignored rules** — don't flag pydocstyle rules the project's config ignores.
+- **Ignored rules** — don't flag what the project's linter config switches off (e.g. missing module or class docstrings).
 - **Focus** — flag missing or malformed sections on public functions, not on private helpers.
 
 #### Accuracy (cross-reference docstrings against the actual code)

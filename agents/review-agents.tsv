@@ -1,6 +1,5 @@
-review-python	Python Style Reviewer	Checks idiomatic Python, naming, docstring format, and docstring accuracy (types vs annotations, missing/extra params)
-review-types	Type Annotation Reviewer	Checks type annotations for correctness, tightness, and project conventions
-review-architecture	Architecture Reviewer	Checks module organization, DRY, thin entrypoints, and pattern appropriateness
-review-ml-safety	Training Pipeline Safety Reviewer	Checks training pipeline safety: model forward contract, optimizer hygiene, Lightning hooks, reproducibility, config defaults
-review-data-safety	Data Pipeline Safety Reviewer	Checks data pipeline safety: DataLoader, multiprocessing, file validation, transforms, normalization
-review-bigquery-sql	BigQuery SQL Reviewer	Checks BigQuery SQL in .sql files and Python code for safety, performance, cost, and correctness
+# slug	persona	checklists (checklists/<name>.md, or a skill name; comma-separated)	claude model	claude effort	description
+review-quick	Quick Reviewer	conventions,python,types	sonnet	low	Quick diff-only review: project conventions, comments, speculative code, naming, Python idioms, docstring accuracy, type semantics. Spawned by the review-code skill.
+review-correctness	Correctness Reviewer	correctness	opus	medium	Correctness review of a diff: line-level bugs, removed behavior, broken callers, error-handling breadth, re-runs, tests, security at boundaries. Spawned by the review-code skill.
+review-domain	ML and Data Safety Reviewer	ml-safety,data-safety,bigquery-sql	opus	medium	Training-pipeline, data-pipeline, and BigQuery SQL safety review, applying only the checklists the diff touches. Spawned by the review-code skill.
+review-design	Design Reviewer	review-architecture	opus	high	Repo-wide design review: module placement, reuse and DRY, dead code, YAGNI, patterns, training/serving parity. Spawned by the review-code skill.

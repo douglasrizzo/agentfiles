@@ -161,10 +161,14 @@ install_opencode() {
   # Skills → ~/.agents/skills/ (shared with Cursor)
   install_skills "$repo_root" "$HOME/.agents/skills"
 
+  # Review checklists → ~/.agents/review-checklists (read by the review-* subagents)
+  ln -sfn "$repo_root/checklists" "$HOME/.agents/review-checklists"
+
   echo "Installed for OpenCode:"
   echo "  ~/.config/opencode/AGENTS.md → dist/AGENTS.md"
   echo "  ~/.config/opencode/agents/ → $(ls "$repo_root"/agents/*.md "$repo_root"/dist/agents/opencode/*.md 2>/dev/null | wc -l | tr -d ' ') agent(s)"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.agents/review-checklists → checklists/"
 }
 
 # ── Cursor ──────────────────────────────────────────────────────────────────────────
@@ -196,10 +200,14 @@ install_cursor() {
   # Skills → ~/.agents/skills/ (shared with OpenCode)
   install_skills "$repo_root" "$HOME/.agents/skills"
 
+  # Review checklists → ~/.agents/review-checklists (applied inline by review-code)
+  ln -sfn "$repo_root/checklists" "$HOME/.agents/review-checklists"
+
   echo "Installed for Cursor:"
   echo "  ~/.cursor/rules/engineering-standards.mdc → dist/engineering-standards.mdc"
   echo "  ~/.cursor/rules/context7.mdc → dist/context7.mdc"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.agents/review-checklists → checklists/"
 }
 
 # ── Claude Code ───────────────────────────────────────────────────────────────────────
@@ -216,12 +224,16 @@ install_claude() {
   # Skills → ~/.claude/skills/ (Claude Code's native global skills path)
   install_skills "$repo_root" "$HOME/.claude/skills"
 
+  # Review checklists → ~/.claude/review-checklists (read by the review-* subagents)
+  ln -sfn "$repo_root/checklists" "$HOME/.claude/review-checklists"
+
   # Subagents → ~/.claude/agents/ (generated review-* wrappers; Claude YAML format)
   install_agents "$repo_root" "$HOME/.claude/agents" "$repo_root"/dist/agents/claude/*.md
 
   echo "Installed for Claude Code:"
   echo "  ~/.claude/CLAUDE.md → dist/AGENTS.md"
   echo "  ~/.claude/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.claude/review-checklists → checklists/"
   echo "  ~/.claude/agents/<agent> × $(ls "$repo_root"/dist/agents/claude/*.md 2>/dev/null | wc -l | tr -d ' ')"
 }
 
@@ -239,12 +251,16 @@ install_codex() {
   # Skills → ~/.codex/skills/ (Codex's native personal-skills path; same SKILL.md format)
   install_skills "$repo_root" "$HOME/.codex/skills"
 
+  # Review checklists → ~/.codex/review-checklists (read by the review-* subagents)
+  ln -sfn "$repo_root/checklists" "$HOME/.codex/review-checklists"
+
   # Subagents → ~/.codex/agents/ (generated review-* wrappers; Codex TOML format)
   install_agents "$repo_root" "$HOME/.codex/agents" "$repo_root"/dist/agents/codex/*.toml
 
   echo "Installed for Codex:"
   echo "  ~/.codex/AGENTS.md → dist/AGENTS.md"
   echo "  ~/.codex/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
+  echo "  ~/.codex/review-checklists → checklists/"
   echo "  ~/.codex/agents/<agent> × $(ls "$repo_root"/dist/agents/codex/*.toml 2>/dev/null | wc -l | tr -d ' ')"
 }
 

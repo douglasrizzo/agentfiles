@@ -1,12 +1,3 @@
----
-name: review-ml-safety
-description: >-
-  Checklist for reviewing training-pipeline safety: model forward contract, optimizer
-  hygiene, Lightning hooks, reproducibility, config defaults, logging, and SQL safety.
-  Use when reviewing training/model code directly, or when review-code / the
-  review-ml-safety subagent delegates. Returns a structured list of findings.
----
-
 # Review training pipeline safety
 
 Scope is the training loop and model code — everything after the DataLoader hands off a
@@ -68,7 +59,7 @@ Read these sections from the project's `AGENTS.md` / `CLAUDE.md`:
 
 ### Config and safety
 
-19. **Config defaults discipline** — do defaults silently drop data? Check for narrow filter defaults (`regions=["US"]` excluding EU, `statuses=["active"]` excluding archived). Flag defaults that silently filter data. Prefer inclusive defaults or required parameters.
+19. **Config defaults discipline** — do defaults silently drop data? Check for narrow filter defaults (`regions=["US"]` excluding every other region, `statuses=["active"]` excluding archived rows). Flag defaults that silently filter data. Prefer inclusive defaults or required parameters.
 
 20. **Logging** — is `logging` used instead of `print`? Flag `print()` calls in library/CLI code. Check for `logger = logging.getLogger(__name__)` at module level.
 
