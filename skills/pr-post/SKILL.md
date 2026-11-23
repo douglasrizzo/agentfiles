@@ -25,6 +25,13 @@ will happen and ask for confirmation:
 
 Never post without explicit user confirmation.
 
+### Writing the text
+
+GitHub renders every newline in a review body or comment as a line break. Write each
+paragraph and each list item on one line, however long, with a blank line between
+paragraphs; never wrap text at a fixed line length. This applies to every body: `-b`,
+`-F <file>`, `-f body=`, `comments[][body]=`, JSON payloads, and `gh pr comment`.
+
 ## 1. Choose the right mode
 
 ### Submitted review — no inline comments
@@ -146,6 +153,22 @@ gh api -X DELETE repos/{owner}/{repo}/pulls/<number>/reviews/<review_id>
 This removes the staged review entirely. Submitted reviews cannot be
 deleted. Only use if the user decides not to proceed.
 
+### Replace an existing pending review
+
+To find and delete the user's own pending review before staging a
+replacement:
+
+```bash
+ME=$(gh api user -q .login)
+gh api repos/{owner}/{repo}/pulls/<number>/reviews \
+    --jq ".[] | select(.state==\"PENDING\" and .user.login==\"$ME\") | .id"
+gh api -X DELETE repos/{owner}/{repo}/pulls/<number>/reviews/<id>
+```
+
+Only delete a *pending* review — submitted reviews can't be deleted, and
+only delete the current user's own pending review, not another
+reviewer's, unless explicitly asked.
+
 ## 4. Finding the right line number
 
 1. Run `gh pr diff <number>` to get the full unified diff.
@@ -172,6 +195,22 @@ COMMIT=$(gh pr view <number> --json commits -q '.commits[-1].oid')
 Then pass `-F commit_id="$COMMIT"` (or omit `commit_id` to use the
 latest commit automatically). Force the fetch by re-running `gh pr diff`
 immediately before building the payload.
+
+### Large diffs may be truncated
+
+For big PRs, `gh pr diff <number>` can silently truncate: large hunks get
+replaced with a `[N more lines]` placeholder instead of the full diff.
+Check for this before trusting hunk headers — if the diff output looks
+suspiciously short for the number of files/insertions involved (compare
+against `gh pr diff <number> --name-only` and `git diff <base>...<head>
+--stat`), don't trust the hunk math.
+
+**Shortcut for brand-new files:** confirm which files are pure additions
+with `git diff <base>...<head> --numstat | awk '$2!=0'` — any changed file
+that does *not* appear in that output has zero deletions, meaning every
+line in it is new. For those files, the file's current line number on disk
+*is* the diff's `line` value with `side=RIGHT`. No need to parse hunk
+headers or worry about truncation at all — just read the file directly.
 
 ## 5. Common pitfalls
 
@@ -202,6 +241,19 @@ Common causes:
   `gh pr diff <number> --name-only`).
 - Duplicate `comments` entries for the same file/line pair.
 - Using `line` without `side`.
+
+### Validate the payload before posting
+
+For anything beyond a couple of comments, build the payload as JSON via a
+small script rather than stacking `-F` flags by hand — comment bodies with
+backticks, quotes, or ` ```suggestion ``` ` blocks are fragile to escape on
+the command line. Before POSTing, programmatically check the `comments`
+array for duplicate `(path, line)` pairs. Two separate findings can
+legitimately land on the same anchor (e.g. an atomicity issue and a
+"these helpers are only called once, inline them" issue on the same
+function) — when that happens, merge them into one comment body with
+separate tagged paragraphs rather than posting two comments on the same
+line, since GitHub only shows one thread per exact anchor.
 
 ### Inline comments not appearing
 
@@ -236,3 +288,27 @@ Nested arrays use bracket syntax:
 
 `{owner}` and `{repo}` in the endpoint are automatically replaced with
 the current repository's values.
+
+## 7. Writing comments that read standalone
+
+Reviewers read each inline comment on its own diff line, not in the order
+you wrote them, and without any internal tracking doc used to plan the
+review. Severity/finder codes from that process (e.g. "H1", "M5", "L3")
+belong in scratch notes only — never in the posted comment text, since the
+reader has no way to decode them.
+
+- **Self-contained:** each comment should make sense to someone who opens
+  only that one file at that one line. If it references another location
+  (e.g. duplicated code), spell out the file:line rather than assuming
+  the reader has already seen a different comment.
+- **Tag intent in plain language, not severity codes:** `Blocking:` for
+  must-fix-before-merge, `Suggestion:` for worth doing but not blocking,
+  `Nit:` for style/optional/informational. This keeps the *summary*
+  comment as the place for overall prioritization, while each inline
+  comment stays focused on its specific issue.
+- **Use suggestion blocks** (` ```suggestion `) for unambiguous one-line
+  mechanical fixes so the author can apply them with one click, instead
+  of describing the fix in prose.
+- When several distinct findings anchor to the same line (see the
+  duplicate-`(path, line)` note in Common pitfalls above), merge them into
+  one comment with separate tagged paragraphs rather than dropping one.
