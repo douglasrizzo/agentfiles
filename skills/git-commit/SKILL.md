@@ -75,8 +75,6 @@ Write a conventional commit message (imperative subject, ≤ 72 chars, body if n
 <type>(<scope>): <short description>
 
 <optional body explaining the why, not the what>
-
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
 ```
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`, `perf`, `style`.
@@ -90,8 +88,6 @@ feat(auth): add token refresh on 401
 
 Automatically retries requests after refreshing the access token,
 eliminating the need for callers to handle 401 responses manually.
-
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
 EOF
 )"
 ```
@@ -107,6 +103,8 @@ commit list to the user.
 
 ## Rules
 
+- **No AI attribution** — never add `Co-Authored-By: Claude` or any other AI trailer
+  to commit messages. Authorship belongs to the human committing the work.
 - **Never use `--no-verify`** — if a hook blocks a commit, fix the root cause.
 - **Never amend a previous commit** unless the user explicitly asks.
 - **Never force-push**.
