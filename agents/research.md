@@ -1,7 +1,7 @@
 ---
 description: Finds and synthesizes academic papers, blog posts, and technical sources. Use for literature searches, finding implementation techniques, or gathering source material on specific topics.
 mode: all
-model: opencode-go/minimax-m3
+model: opencode-go/gpt-5.6-luna
 permission:
   edit: deny
   bash: allow

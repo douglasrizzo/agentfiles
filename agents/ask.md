@@ -1,7 +1,7 @@
 ---
 description: Answers technical questions, explains code, compares tools, and brainstorms solutions — no implementation or planning
 mode: all
-model: opencode-go/minimax-m3
+model: opencode-go/gpt-5.6-luna
 temperature: 0.4
 permission:
   edit: deny
