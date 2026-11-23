@@ -43,8 +43,6 @@ agents/                              # Agent source
   review-agents.tsv                  # Manifest: one row per review subagent (slug,
                                      #   persona, checklists, Claude model and effort,
                                      #   description) → generates dist/agents/
-rules/
-  python-examples.md                 # On-demand before/after idiom code examples
 checklists/                          # Review checklists read by the review-* subagents
   conventions.md                     # Project rules, comments, speculative code, scope
   python.md                          # Idiomatic Python, naming, docstrings
@@ -88,7 +86,8 @@ control), and `build-` (authoring code). The review checklists are plain files i
 
 The subagents are thin wrappers pointing at the checklists, so subagent-capable harnesses
 (Claude Code, OpenCode, Codex) and skill-only ones (Cursor) run the same checks from one
-source.
+source. The engineering standards make `quick` the self-review step before a code change is
+called done or committed, and `standard` the step before a PR is opened.
 
 ## Installation
 

@@ -54,7 +54,7 @@ Follow the **build-feature** skill from step 2 (Clarify) onward:
   patterns. Wait for the user to confirm before writing code.
 - Implement the agreed plan.
 - Run the project's formatter/linter on changed files.
-- Run tests if they exist; add or update tests for new behavior.
+- Run tests if they exist; add or update tests by the **Tests** rules in the global engineering standards.
 
 Use the acceptance criteria from the phase file as the definition of done.
 

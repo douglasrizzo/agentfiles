@@ -2,8 +2,8 @@
 name: build-feature
 description: >-
   Plans with the user via clarifying questions, ponders module placement, DRY, and
-  design patterns, then implements a feature using project conventions (or global
-  python-engineering-standards when absent), runs formatters/linters and tests if
+  design patterns, then implements a feature using project conventions (or the global
+  engineering standards when absent), runs formatters/linters and tests if
   configured, and validates the result. Use when adding functionality, implementing
   a ticket, or extending APIs or CLIs.
 ---
@@ -43,6 +43,7 @@ Wait for confirmation on the plan before writing code.
 - Run the project's **formatter** on changed files if configured.
 - Run **linter/type checker**; fix violations **introduced by this change**. If the repo has no Ruff/ty config in the project, fall back to user-level configs: `~/.config/ruff/ruff.toml` and `~/.config/ty/ty.toml`. Also run `uv run pylint <package>`; the global baseline is `~/.config/pylintrc` and project-level `[tool.pylint.*]` in `pyproject.toml` overrides it.
 - Run **tests** if the repo has them; add or update tests when behavior changes (see **test-write** skill).
+- Run **review-code** at `quick` depth on the change and address its findings.
 
 ## 6. Close
 

@@ -6,7 +6,16 @@ Use these when project-specific rules are silent. If `.cursor/rules/project-cont
 
 - **Formatter/Linter:** Use the project's configured formatter and linter. Fix violations your changes introduce; leave pre-existing violations alone.
 - **Type checkers:** If configured, fix only issues your changes introduced.
-- **Tests:** If a test suite exists, add or update tests for new behavior; match existing layout, naming, and fixtures.
+- **Tests:** When a change alters behavior, add or update tests, placed and named like the project's existing tests.
+  - **Name the bug:** a test's docstring says what wrong behavior would make it fail. If you can't name one, don't write the test.
+  - **Watch it fail:** run a regression test against the unfixed code; for new code, break the line the test covers. Confirm it fails.
+  - **Independent expected values:** a hand-worked case, a closed form, a published value or a brute-force reference, never the code under test.
+  - **Specific assertions:** `is not None`, `isinstance`, "is finite" and "in range" are never the only assertion.
+  - **Not worth a test:** constructors that only store arguments, plain getters, enum members, Python's own machinery such as `abc`.
+  - **Mock only at boundaries:** network, files, clocks, random draws. Don't replace private attributes or patch the code's own collaborators.
+  - **One home per behavior:** look for an existing test, property tests included, before adding one.
+  - **Copy structure, not weak spots:** when you touch a test file, fix or delete tests near your change that break these rules, and list them.
+- **Self-review:** Once tests and linters pass on a code change, run the **review-code** skill at `quick` depth, spawning the review subagents it names, before calling the change done or committing it. Run it at `standard` depth before opening a PR. Skip it when no source code changed.
 
 ## Tool efficiency
 
@@ -17,7 +26,7 @@ Use these when project-specific rules are silent. If `.cursor/rules/project-cont
 
 ### Architecture
 
-- **Modules over monoliths:** Group related functionality into modules (packages with `__init__.py` exporting the public API). Keep `__init__.py` as a re-export surface, not a place for heavy logic.
+- **Modules over monoliths:** Group related functionality into modules.
 - **Thin entrypoints:** CLIs and scripts parse args/config and delegate to library code; avoid business logic in entrypoints.
 - **Code reuse:** If the same behavior appears in more than one place, consolidate to one implementation and call it from each site.
 - **Single responsibility:** When a function, class, or module grows too large or mixes concerns, split it. When adding types or functions, place them in the module that matches their name and docs; create a new module if nothing fits.

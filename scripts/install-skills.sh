@@ -221,6 +221,12 @@ install_claude() {
   # which already bundles the core standards, Python section, and Context7 guidance)
   ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 
+  # Remove the retired Python idiom examples rule from previous installs
+  if [ -L "$HOME/.claude/rules/python-examples.md" ]; then
+    rm -f "$HOME/.claude/rules/python-examples.md"
+    echo "  Removed stale: python-examples.md"
+  fi
+
   # Skills → ~/.claude/skills/ (Claude Code's native global skills path)
   install_skills "$repo_root" "$HOME/.claude/skills"
 

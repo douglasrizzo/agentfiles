@@ -25,7 +25,7 @@ description: >-
 Before writing any test code, produce a **test plan** — a list of scenarios, each one line:
 
 ```
-- <function/method under test>: <scenario> → <expected outcome>
+- <function/method under test>: <scenario> → <expected outcome> (catches: <the wrong behavior that would fail it>)
 ```
 
 Cover, in order of priority:
@@ -71,24 +71,10 @@ Skip this phase if the module has no pure transformation logic (e.g., it is enti
 
 ## 4. Write
 
-### What to test
+Follow the **Tests** rules in the global engineering standards (loaded every session as `CLAUDE.md` or `AGENTS.md`): name the bug, watch it fail, independent expected values, specific assertions, what is not worth a test, and mocking only at boundaries. They are not repeated here, so there is one copy to keep current.
 
-- **Test observable behavior through public interfaces.** Each test answers: "if this behavior broke, would a user or caller notice?" If not, skip it.
-- **Each test must be able to fail meaningfully.** For every test, be able to state what bug or regression it catches. If you cannot, the test is not worth writing.
-- Structure tests as **Arrange / Act / Assert** (or Given / When / Then). One behavior per test.
-
-### What NOT to test
-
-- Constructors, getters/setters, or simple delegation with no logic.
-- Implementation details: private methods, internal call counts, ordering of internal steps.
-- Anything that would break on a *refactor* but not on a *bug* — that is a test of implementation, not behavior.
-- Do not write `assert True`, `assert obj is not None` as the sole assertion, or tests that simply confirm the code runs without error and nothing else.
-
-### Mocking discipline
-
-- **Mock only at architectural boundaries**: network, database, filesystem, clocks, external services.
-- **Never mock the unit under test** or its core collaborators — use real objects with controlled inputs.
-- If a test mocks so much that the assertion just checks the mock's return value, it is a tautology. Delete it and test at a higher level instead.
+- Test observable behavior through public interfaces: if the behavior broke, would a caller notice? Anything that breaks on a refactor but not on a bug tests the implementation.
+- Structure each test as **Arrange / Act / Assert** (or Given / When / Then), one behavior per test.
 
 ### ML-specific notes
 
@@ -106,9 +92,4 @@ Skip this phase if the module has no pure transformation logic (e.g., it is enti
 
 ## 6. Self-check
 
-After tests pass, review each test against these criteria:
-- Does it test **behavior**, not implementation?
-- Would a real bug actually make it **fail**?
-- Is the assertion **specific** (checking a value, exception type, or state change — not just "no error")?
-
-Delete or rewrite any test that fails these checks.
+After the tests pass, break the code each new test covers, one change at a time (flip a comparison, drop a branch, swap two arguments), and confirm the test fails. Restore the code after each change. A test that still passes against broken code is too weak: strengthen it or delete it. Then check each test against the **Tests** rules and delete or rewrite any that breaks them.

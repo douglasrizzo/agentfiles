@@ -4,9 +4,9 @@ _Apply when `.py` files, `pyproject.toml`, or `setup.cfg` are present._
 
 ### Tooling
 
-- **Ruff:** A `PostToolUse` hook runs ruff automatically after every file edit in Claude Code. Do NOT run `ruff check` or `ruff format` manually — it is redundant and wastes a turn.
-- **Pylint:** Covers LSP violations, design metrics, and duplicate-code detection that Ruff does not. Run with `uv run pylint <package>` when validating. The global config lives at `~/.config/pylintrc`; project-level `[tool.pylint.*]` in `pyproject.toml` overrides it. Fix only issues your changes introduced.
-- **Type checker:** Fix only issues your changes introduced. If no project config exists, fall back to `~/.config/ty/ty.toml` (ty) and `~/.config/ruff/ruff.toml` (ruff).
+- **Ruff:** In Claude Code, a `PostToolUse` hook runs `ruff format` on every edited `.py` file, so don't run `ruff format` by hand. The hook does not lint: after a change set, run `uv run ruff check --fix` on the changed files and fix what remains. A project without Ruff config gets `~/.config/ruff/ruff.toml` automatically.
+- **Pylint:** Covers LSP violations, design metrics, and duplicate-code detection that Ruff does not. Pylint is rarely a project dependency, so run `uv run --with pylint pylint <package>` (the project's environment, so imports resolve). It reads `~/.config/pylintrc` unless the project has `[tool.pylint.*]` in `pyproject.toml`. Fix only issues your changes introduced.
+- **Type checker:** Use the project's checker (e.g. mypy) and fix only issues your changes introduced. If none is configured, run `uvx ty check` with ty's defaults.
 - **Package manager:** Use `uv` for installs and environment management (`uv sync`, `uv add`, `uv run`).
 - **Tests:** Use `pytest`; run via `uv run pytest` unless the project documented otherwise.
 
@@ -27,5 +27,3 @@ Prefer the idiomatic form when it reads clearly; don't force it when a plain app
 
 - Annotate all public function signatures and class attributes.
 - Avoid `Any` unless bridging untyped external code.
-
-For before/after examples of complex idioms, read `rules/python-examples.md`.

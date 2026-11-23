@@ -63,7 +63,7 @@ Group survivors by source file and mutation type. Common mutation types and what
 | Return value | `return x` → `return None` | Callers don't assert on output |
 | String literal | `"ok"` → `""` | String content not validated |
 
-Focus first on survivors in core logic paths; ignore survivors in logging or error-message formatting unless they represent real behavioral gaps.
+Focus first on survivors in core logic paths. Skip survivors that no caller could observe: logging, error-message wording, progress reporting, ties between continuous random draws, and wiring visible only through private attributes. Make an exception only when the behavior is part of a documented contract. List skipped survivors in the report as unobservable, not as equivalent mutants, and write no tests for them. A test that pins one of these behaviors breaks on a refactor instead of catching a bug.
 
 Mark any survivor as an **equivalent mutant** (safe to ignore) only when the mutated code is provably indistinguishable from the original under all reachable inputs. Document these in a comment or `do_not_mutate` pattern.
 
@@ -76,6 +76,7 @@ For each survivor that is NOT an equivalent mutant:
 3. Prefer `@given` (hypothesis) when the survivor is a boundary or comparison mutation — a property-based test will naturally probe the boundary.
 4. Prefer a focused unit test over an integration test: test the function directly.
 5. Name the test to describe the invariant: `test_calculate_returns_zero_for_empty_list`, not `test_mutant_42`.
+6. Check the test against the **Tests** rules in the global engineering standards. Its docstring must name a bug a caller would notice. If no caller would notice the mutated behavior, skip the survivor instead.
 
 Place new tests in the existing test file for that module. Follow the project's fixture and naming conventions.
 
@@ -91,6 +92,7 @@ Confirm the survivor count dropped. Report:
 
 - How many mutants were killed by the new tests.
 - Any remaining survivors and whether they are equivalent mutants.
+- Survivors skipped as unobservable, with the reason for each.
 - Suggested `do_not_mutate` patterns for confirmed equivalent mutants.
 
 If survivors remain that are not equivalent mutants, repeat phases 3–4.
