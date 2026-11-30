@@ -73,7 +73,7 @@ skills/                              # Grouped by usage; the prefix is the categ
   pr-open/                           # Draft and open a pull request via gh
   pr-post/                           # Post a PR review (summary or inline) via gh
   git-branch/                        # Create a branch with optional commit + push
-  git-commit/                        # Atomic commits with pre-commit
+  git-commit/                        # Commits that pass pre-commit
   build-feature/                     # Plan, place, DRY-check, implement, validate
   build-bootstrap/                   # Scaffold a new Python repo
 ```

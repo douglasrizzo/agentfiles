@@ -60,7 +60,7 @@ Use the acceptance criteria from the phase file as the definition of done.
 
 ### 5. Commit the work
 
-Follow the **git-commit** skill to produce clean atomic commits for this phase's changes.
+Follow the **git-commit** skill to commit this phase's changes.
 Use the phase name in commit messages where it adds clarity.
 
 ### 6. Record completion
