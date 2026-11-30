@@ -24,7 +24,7 @@ fragments/                           # Human-authored source components
   universal.md                       # Language-agnostic core
   python.md                          # Conditional Python section
   context7.md                        # Context7 MCP instructions
-  shell.md                           # zsh/BSD shell gotchas (Claude Code only)
+  shell.md                           # bash/BSD shell notes (Claude Code only)
   rtk.md                             # RTK hook notes (Claude Code only)
   frontmatter-cursor-standards.md    # YAML frontmatter for Cursor standards rule
   frontmatter-cursor-context7.md     # YAML frontmatter for Cursor context7 rule
@@ -159,6 +159,12 @@ Install the RTK hook with `rtk init -g --hook-only`. Plain `rtk init -g` also wr
 `~/.claude/RTK.md` and appends `@RTK.md` to `~/.claude/CLAUDE.md`, which writes through the
 symlink into `dist/CLAUDE.md` and is lost on the next build. The RTK notes Claude needs live
 in `fragments/rtk.md`.
+
+The shell notes in `fragments/shell.md` assume the Bash tool runs Homebrew's bash 5: run
+`brew install bash`, then set `"env": {"CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"}` in
+`~/.claude/settings.json`. Without it, Claude Code on macOS picks the login shell (zsh).
+Claude Code snapshots the shell with `bash -c -l` and then sources `~/.bashrc`. The snapshot
+keeps only `PATH`, functions, aliases and options, so set `PATH` in `~/.bash_profile`.
 
 Claude Code gets native `review-*` subagents (read-only, generated from
 `agents/review-agents.tsv`) that read their checklists from `~/.claude/review-checklists`.
