@@ -88,7 +88,7 @@ control), and `build-` (authoring code). The review checklists are plain files i
 | Depth | Subagent added | Checklists | Claude model / effort |
 |---|---|---|---|
 | `quick` | `review-quick` | conventions, python, types | Sonnet / low |
-| `standard` | `review-correctness`, `review-domain` | correctness; ml-safety, data-safety, bigquery-sql (only those the diff touches) | Opus / medium |
+| `standard` | `review-correctness`, `review-domain`, `review-docs` | correctness; ml-safety, data-safety, bigquery-sql; docs (each only when the diff touches its area) | Opus / medium |
 | `deep` | `review-design` | architecture | Opus / high |
 
 The subagents are thin wrappers pointing at the checklists, so every harness (Claude Code,

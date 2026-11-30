@@ -24,7 +24,7 @@ Use these when project-specific rules are silent. If `.cursor/rules/project-cont
   - **Mock only at boundaries:** network, files, clocks, random draws. Don't replace private attributes or patch the code's own collaborators.
   - **One home per behavior:** look for an existing test, property tests included, before adding one.
   - **Copy structure, not weak spots:** when you touch a test file, fix or delete tests near your change that break these rules, and list them.
-- **Self-review:** Once tests and linters pass on a code change, run the **review-code** skill at `quick` depth, spawning the review subagents it names, before calling the change done or committing it. Run it at `standard` depth before opening a PR. Skip it when no source code changed.
+- **Self-review:** Once tests and linters pass on a code change, run the **review-code** skill at `quick` depth, spawning the review subagents it names, before calling the change done or committing it. Run it at `standard` depth before opening a PR. Skip it when neither source code nor documentation changed.
 
 ## Tool efficiency
 

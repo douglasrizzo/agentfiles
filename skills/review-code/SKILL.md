@@ -1,8 +1,8 @@
 ---
 name: review-code
 description: >-
-  Reviews code changes at a chosen depth (quick, standard, deep): the local branch or
-  working tree, or a GitHub pull request. Runs tiered review subagents in parallel,
+  Reviews code and documentation changes at a chosen depth (quick, standard, deep): the local
+  branch or working tree, or a GitHub pull request. Runs tiered review subagents in parallel,
   verifies and triages their findings, then fixes them in the user's own code or reports
   them (posting via pr-post) for someone else's PR. Use when the user asks to review code,
   a branch, a diff, or a PR, and as the self-review step before calling a code change done
@@ -21,14 +21,16 @@ Each depth includes the ones above it.
 | Depth | Subagents | Checklists | What they read | When |
 |---|---|---|---|---|
 | `quick` | `review-quick` | conventions, python, types | The diff and the project's instruction files | Every code change, before it is called done or committed |
-| `standard` | + `review-correctness`, `review-domain` | + correctness; ml-safety, data-safety, bigquery-sql | + enclosing functions, callers, tests | Before opening a PR; default when reviewing a PR |
+| `standard` | + `review-correctness`, `review-domain`, `review-docs` | + correctness; ml-safety, data-safety, bigquery-sql; docs | + enclosing functions, callers, tests; for docs, the code, tests and sources they describe | Before opening a PR; default when reviewing a PR |
 | `deep` | + `review-design` | + the **review-architecture** skill | + the rest of the repository | When asked, or for large or risky diffs (new modules, data or serving paths) |
 
 - Use the depth the user names; otherwise pick it from the **When** column.
 - **Skip a depth already run in this session** on the same commit with no edits since, and
   say so in the summary. When going deeper after an earlier pass, spawn only the new
   depth's subagents.
-- **Skip the review** when the diff touches no source code (docs, notebooks, config only).
+- **Skip the review** when the diff touches neither source code nor documentation (config
+  only). A diff that touches documentation alone runs `review-quick` and, from `standard`,
+  `review-docs`, and none of the code reviewers.
 
 ## 1. Get the diff
 
@@ -53,6 +55,11 @@ Each depth includes the ones above it.
   apply: `ml-safety` (models, training loops, Lightning modules, training configs),
   `data-safety` (datasets, dataloaders, transforms, image I/O), `bigquery-sql` (`.sql` files,
   or code that builds or runs BigQuery queries).
+- Spawn `review-docs` only when the diff touches documentation: pages, the README, decision
+  records, notebook prose, or docstrings and comments whose prose describes behaviour. Tell it
+  where the project keeps its documentation rules and its sources (a bibliography, local copies
+  of cited papers), its docs build command if it has one, and, for text moved between files,
+  the base to compare the old text against.
 - **Without subagents** (a harness that lacks them, or the Cursor CLI in a project where
   they were not installed), apply the depth's checklists
   yourself, one subagent's set at a time, collecting findings before moving on. They live in
@@ -69,8 +76,9 @@ The subagents' findings are candidates; you hold the context to judge them.
    it is wrong or handled elsewhere, and keep the reason.
 3. **Decide** each one: **fix**, **skip** (with a one-line reason), or **ask** (the user's
    call: behavior changes, public API, module structure, call signatures).
-4. **Order** by severity: correctness and data safety, training safety, SQL, design, then
-   conventions and style. Issues outside the diff are noted as pre-existing, not fixed.
+4. **Order** by severity: correctness and data safety, documentation that contradicts the
+   code, the tests or its sources, training safety, SQL, design, then conventions and style.
+   Issues outside the diff are noted as pre-existing, not fixed.
 
 ## 4a. Own code: fix
 
@@ -85,9 +93,9 @@ checked out.
 ## 4b. Someone else's PR: report
 
 Never edit the PR's branch. Group the findings as **Must fix** (correctness, security,
-missing tests for new behavior), **Should fix** (design, DRY, conventions), and **Consider**
-(minor). Present them to the user; post only on request, through **pr-post** (pending review
-by default).
+missing tests for new behavior, documentation that contradicts the code), **Should fix**
+(design, DRY, conventions), and **Consider** (minor). Present them to the user; post only on
+request, through **pr-post** (pending review by default).
 
 ## 5. Close
 

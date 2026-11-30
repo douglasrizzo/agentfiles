@@ -76,8 +76,8 @@ mkdir -p "$D"
 
 # ── Review subagents: generate per-tool files from the manifest ────────────────
 # One manifest row (slug, persona, checklists, Claude model, Claude effort,
-# description) -> four thin pointer subagents: OpenCode md, Claude md, Cursor md,
-# Codex toml.
+# description, and an optional cap on findings, 6 by default) -> four thin pointer
+# subagents: OpenCode md, Claude md, Cursor md, Codex toml.
 # Each points at its checklists (checklists/<name>.md, or a skill's SKILL.md) as
 # installed for that harness. The generation notice is a YAML/TOML comment so it
 # never leaks into the subagent's system prompt.
@@ -89,8 +89,8 @@ for tool in opencode claude cursor codex; do
   mkdir -p "$D/agents/$tool"
 done
 
-# body <persona> <checklists> <checklists_dir> <skills_dir>  — shared wrapper text;
-# checklists is comma-separated, each a file in checklists/ or a skill name
+# body <persona> <checklists> <checklists_dir> <skills_dir> <max_findings>  — shared wrapper
+# text; checklists is comma-separated, each a file in checklists/ or a skill name
 body() {
   printf 'You are the %s. Review the diff (or file list) you are given against these\n' "$1"
   printf 'checklists:\n\n'
@@ -107,16 +107,17 @@ body() {
   done
   printf '\nApply only the checklists and items that fit the files in the diff, and skip items\n'
   printf "the project's linter or type checker already enforces. Do not edit files.\n\n"
-  printf 'Return at most 6 findings, most severe first, each with `file:line`, a one-line\n'
+  printf 'Return at most %s findings, most severe first, each with `file:line`, a one-line\n' "$5"
   printf 'summary, and evidence: the exact rule quoted with its source file, or a concrete\n'
   printf 'failure scenario (input or state, then the wrong result). Leave out anything you\n'
   printf 'cannot tie to a line. If nothing qualifies, say so.\n'
 }
 
 agent_count=0
-while IFS=$'\t' read -r slug persona checklists model effort description; do
+while IFS=$'\t' read -r slug persona checklists model effort description findings; do
   [ -n "$slug" ] || continue
   [ "${slug#\#}" = "$slug" ] || continue
+  findings=${findings:-6}
 
   # OpenCode — YAML frontmatter + markdown body
   {
@@ -138,7 +139,7 @@ while IFS=$'\t' read -r slug persona checklists model effort description; do
     echo "  filesystem_move_file: deny"
     echo "---"
     echo ""
-    body "$persona" "$checklists" "~/.agents/review-checklists" "~/.agents/skills"
+    body "$persona" "$checklists" "~/.agents/review-checklists" "~/.agents/skills" "$findings"
   } > "$D/agents/opencode/$slug.md"
 
   # Claude — YAML frontmatter (read-only tool allowlist, model, effort) + markdown body
@@ -152,7 +153,7 @@ while IFS=$'\t' read -r slug persona checklists model effort description; do
     echo "effort: $effort"
     echo "---"
     echo ""
-    body "$persona" "$checklists" "~/.claude/review-checklists" "~/.claude/skills"
+    body "$persona" "$checklists" "~/.claude/review-checklists" "~/.claude/skills" "$findings"
   } > "$D/agents/claude/$slug.md"
 
   # Cursor — YAML frontmatter (read-only) + markdown body. The manifest's model names
@@ -166,7 +167,7 @@ while IFS=$'\t' read -r slug persona checklists model effort description; do
     echo "readonly: true"
     echo "---"
     echo ""
-    body "$persona" "$checklists" "~/.agents/review-checklists" "~/.agents/skills"
+    body "$persona" "$checklists" "~/.agents/review-checklists" "~/.agents/skills" "$findings"
   } > "$D/agents/cursor/$slug.md"
 
   # Codex — TOML; instructions live in developer_instructions
@@ -176,7 +177,7 @@ while IFS=$'\t' read -r slug persona checklists model effort description; do
     echo "description = \"$description\""
     echo "sandbox_mode = \"read-only\""
     echo "developer_instructions = \"\"\""
-    body "$persona" "$checklists" "~/.codex/review-checklists" "~/.codex/skills"
+    body "$persona" "$checklists" "~/.codex/review-checklists" "~/.codex/skills" "$findings"
     echo "\"\"\""
   } > "$D/agents/codex/$slug.toml"
 
