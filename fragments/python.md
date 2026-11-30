@@ -4,7 +4,7 @@ _Apply when `.py` files, `pyproject.toml`, or `setup.cfg` are present._
 
 ### Tooling
 
-- **Ruff:** In Claude Code, a `PostToolUse` hook runs `ruff format` on every edited `.py` file, so don't run `ruff format` by hand. The hook does not lint: after a change set, run `uv run ruff check --fix` on the changed files and fix what remains. A project without Ruff config gets `~/.config/ruff/ruff.toml` automatically.
+- **Ruff:** In Claude Code and Cursor, a hook runs `ruff format` on every edited `.py` file, so don't run `ruff format` by hand. The hook does not lint: after a change set, run `uv run ruff check --fix` on the changed files and fix what remains. A project without Ruff config gets `~/.config/ruff/ruff.toml` automatically.
 - **Pylint:** Covers LSP violations, design metrics, and duplicate-code detection that Ruff does not. Pylint is rarely a project dependency, so run `uv run --with pylint pylint <package>` (the project's environment, so imports resolve). It reads `~/.config/pylintrc` unless the project has `[tool.pylint.*]` in `pyproject.toml`. Fix only issues your changes introduced.
 - **Type checker:** Use the project's checker (e.g. mypy) and fix only issues your changes introduced. If none is configured, run `uvx ty check` with ty's defaults.
 - **Package manager:** Use `uv` for installs and environment management (`uv sync`, `uv add`, `uv run`).

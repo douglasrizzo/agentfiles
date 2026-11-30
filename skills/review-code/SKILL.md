@@ -53,7 +53,8 @@ Each depth includes the ones above it.
   apply: `ml-safety` (models, training loops, Lightning modules, training configs),
   `data-safety` (datasets, dataloaders, transforms, image I/O), `bigquery-sql` (`.sql` files,
   or code that builds or runs BigQuery queries).
-- **Without subagents** (Cursor, or a harness that lacks them), apply the depth's checklists
+- **Without subagents** (a harness that lacks them, or the Cursor CLI in a project where
+  they were not installed), apply the depth's checklists
   yourself, one subagent's set at a time, collecting findings before moving on. They live in
   `review-checklists/<name>.md` beside the skills directory (`~/.agents/`, `~/.claude/`, or
   `~/.codex/`). On Codex, spawn the subagents explicitly; it does not delegate by

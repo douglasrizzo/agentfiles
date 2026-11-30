@@ -7,6 +7,7 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage: scripts/install-skills.sh <agent>
+       scripts/install-skills.sh cursor [project-dir...]
 
 Build dist/ files from fragments and install this repo's skills globally
 for the selected agent using symlinks.
@@ -16,6 +17,10 @@ Supported agents:
   cursor
   claude
   codex
+
+The Cursor CLI reads subagents only from a project's .cursor/agents/, so
+`cursor` also links the review subagents into each project-dir given, and
+hides them from git through the repo's .git/info/exclude.
 EOF
 }
 
@@ -25,7 +30,7 @@ main() {
     exit 0
   fi
 
-  if [ "$#" -ne 1 ]; then
+  if [ "$#" -lt 1 ] || { [ "$#" -gt 1 ] && [ "$1" != "cursor" ]; }; then
     usage >&2
     exit 1
   fi
@@ -41,7 +46,8 @@ main() {
       install_opencode "$repo_root"
       ;;
     cursor)
-      install_cursor "$repo_root"
+      shift
+      install_cursor "$repo_root" "$@"
       ;;
     claude)
       install_claude "$repo_root"
@@ -175,6 +181,12 @@ install_opencode() {
 
 install_cursor() {
   local repo_root=$1
+  shift
+
+  if ! command -v jq > /dev/null; then
+    echo >&2 "Error: jq is required for the Cursor install (brew install jq)."
+    exit 1
+  fi
 
   mkdir -p "$HOME/.cursor/rules"
 
@@ -200,14 +212,72 @@ install_cursor() {
   # Skills → ~/.agents/skills/ (shared with OpenCode)
   install_skills "$repo_root" "$HOME/.agents/skills"
 
-  # Review checklists → ~/.agents/review-checklists (applied inline by review-code)
+  # Review checklists → ~/.agents/review-checklists (read by the review-* subagents)
   ln -sfn "$repo_root/checklists" "$HOME/.agents/review-checklists"
+
+  # Subagents → ~/.cursor/agents/ (read by the editor; the CLI needs the per-project copy)
+  install_agents "$repo_root" "$HOME/.cursor/agents" "$repo_root"/dist/agents/cursor/*.md
+
+  # Hooks → ~/.cursor/hooks.json: the engineering standards at sessionStart, ruff format
+  # afterFileEdit. Merged, not overwritten: other hooks in the file are kept, and our
+  # entries are replaced in place.
+  local hooks="$HOME/.cursor/hooks.json" tmp
+  [ -s "$hooks" ] || echo '{"version": 1, "hooks": {}}' > "$hooks"
+  tmp=$(mktemp)
+  jq --arg start "$repo_root/hooks/cursor-session-start.sh" \
+     --arg edit "$repo_root/hooks/cursor-after-file-edit.sh" '
+    def register($event; $cmd):
+      .hooks[$event] = [(.hooks[$event] // [])[] | select(.command != $cmd)]
+                       + [{command: $cmd}];
+    .version //= 1
+    | register("sessionStart"; $start)
+    | register("afterFileEdit"; $edit)
+  ' "$hooks" > "$tmp"
+  mv "$tmp" "$hooks"
 
   echo "Installed for Cursor:"
   echo "  ~/.cursor/rules/engineering-standards.mdc → dist/engineering-standards.mdc"
   echo "  ~/.cursor/rules/context7.mdc → dist/context7.mdc"
+  echo "  ~/.cursor/hooks.json sessionStart → hooks/cursor-session-start.sh"
+  echo "  ~/.cursor/hooks.json afterFileEdit → hooks/cursor-after-file-edit.sh"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
   echo "  ~/.agents/review-checklists → checklists/"
+  echo "  ~/.cursor/agents/<agent> × $(ls "$repo_root"/dist/agents/cursor/*.md | wc -l | tr -d ' ')"
+
+  local project
+  for project in "$@"; do
+    install_cursor_project "$repo_root" "$project"
+  done
+}
+
+# install_cursor_project <repo_root> <project_dir>
+# Link the review subagents into <project_dir>/.cursor/agents/ for the Cursor CLI and
+# list them in the repo's .git/info/exclude. A real file of the same name is the
+# project's own and is left alone.
+install_cursor_project() {
+  local repo_root=$1 project
+  project=$(cd "$2" && pwd -P)
+  local target_dir="$project/.cursor/agents"
+  mkdir -p "$target_dir"
+
+  local src target
+  for src in "$repo_root"/dist/agents/cursor/*.md; do
+    target="$target_dir/$(basename "$src")"
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+      echo >&2 "  Skipped $target: the project has its own file"
+      continue
+    fi
+    ln -sfn "$src" "$target"
+  done
+
+  local exclude pattern=".cursor/agents/review-*.md"
+  if exclude=$(git -C "$project" rev-parse --git-path info/exclude 2> /dev/null); then
+    case "$exclude" in /*) ;; *) exclude="$project/$exclude" ;; esac
+    mkdir -p "$(dirname "$exclude")"
+    grep -qxF "$pattern" "$exclude" 2> /dev/null || echo "$pattern" >> "$exclude"
+  fi
+
+  echo "  $project/.cursor/agents/<agent> × $(ls "$repo_root"/dist/agents/cursor/*.md | wc -l | tr -d ' ')"
 }
 
 # ── Claude Code ───────────────────────────────────────────────────────────────────────
