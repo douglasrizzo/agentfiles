@@ -69,36 +69,51 @@ Each depth includes the ones above it.
 
 ## 3. Triage
 
-The subagents' findings are candidates; you hold the context to judge them.
+The subagents' findings are candidates; you hold the context to judge them. Each carries a
+label, high, medium or low, from the scale in `review-checklists/severity.md`.
 
 1. **Deduplicate** findings that point at the same line or mechanism.
 2. **Verify** each one by re-reading the cited lines. Drop a finding only when the code shows
-   it is wrong or handled elsewhere, and keep the reason.
-3. **Decide** each one: **fix**, **skip** (with a one-line reason), or **ask** (the user's
-   call: behavior changes, public API, module structure, call signatures).
-4. **Order** by severity: correctness and data safety, documentation that contradicts the
-   code, the tests or its sources, training safety, SQL, design, then conventions and style.
-   Issues outside the diff are noted as pre-existing, not fixed.
+   it is wrong or handled elsewhere, and keep the reason. Correct a label the evidence does not
+   support.
+3. **Also found:** verify each medium a subagent listed there the same way (highs are always
+   reported in full). If you need the reviewer's evidence and the harness can message a
+   finished subagent, ask it before you change the code; otherwise spawn that reviewer for the
+   one finding. Lows there need verifying only if you fix them.
+4. **Decide** each one: **fix**, **skip** (with a one-line reason), or **ask** (the user's
+   call: behavior changes, public API, module structure, call signatures). A high is fixed or
+   asked, never skipped on your own judgment; a medium is fixed or skipped with its reason; a
+   low is fixed when the fix is cheap, and listed otherwise.
+5. **Order** by label, high first, and within a label: correctness and data safety,
+   documentation that contradicts the code, the tests or its sources, training safety, SQL,
+   design, then conventions and style. Issues outside the diff are noted as pre-existing, not
+   fixed.
 
 ## 4a. Own code: fix
 
 Local work, and the user's own PRs (author matches `gh api user -q .login`) with their branch
 checked out.
 
+- Before fixing, record the reviewed state: `git stash create` prints a commit holding the
+  working tree, or nothing when the tree is clean (then use `HEAD`'s sha).
 - Fix the accepted findings in small steps; get confirmation on the **ask** items first.
 - Update tests for changed behavior. If the reviewed code has no tests, note it as a
   follow-up (use **test-write** if the user asks).
-- Rerun the tests, linter, and type checker. Re-review only if the fixes were large.
+- Rerun the tests, linter, and type checker.
+- **Review the fixes once.** Spawn `review-quick` on `git diff <reviewed state>` plus any
+  files the fixes added. Triage its findings and fix the accepted ones without another review
+  round. If it reports a new high, stop and put it to the user.
 
 ## 4b. Someone else's PR: report
 
 Never edit the PR's branch. Group the findings as **Must fix** (correctness, security,
 missing tests for new behavior, documentation that contradicts the code), **Should fix**
-(design, DRY, conventions), and **Consider** (minor). Present them to the user; post only on
-request, through **pr-post** (pending review by default).
+(design, DRY, conventions), and **Consider** (minor); each finding keeps its label inside its
+group. Present them to the user; post only on request, through **pr-post** (pending review by
+default).
 
 ## 5. Close
 
 Report the depth run and the findings fixed, skipped (with reasons), and awaiting the user,
-plus follow-ups. End with `Reviewed at <depth> on <short sha>` so a later pass in this
-session knows what already ran.
+each with its label, plus follow-ups. End with `Reviewed at <depth> on <short sha>` so a
+later pass in this session knows what already ran.

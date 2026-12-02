@@ -4,13 +4,6 @@ Scope is the training loop and model code — everything after the DataLoader ha
 batch. Check the given diff for training-specific pitfalls. Return a structured list of
 findings.
 
-## Read first
-
-Read these sections from the project's `AGENTS.md` / `CLAUDE.md`:
-- **Config defaults discipline**
-- **Logging > print**
-- **SQL safety**
-
 ## Checks
 
 ### Model forward contract
@@ -70,7 +63,7 @@ Read these sections from the project's `AGENTS.md` / `CLAUDE.md`:
 ```
 ## Training Pipeline Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Issue**: <what's wrong>
 - **Risk**: <what could go wrong in production or training>
 - **Fix**: <concrete suggestion>

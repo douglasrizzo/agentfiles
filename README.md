@@ -53,11 +53,13 @@ agents/                              # Agent source
 checklists/                          # Review checklists read by the review-* subagents
   conventions.md                     # Project rules, comments, speculative code, scope
   python.md                          # Idiomatic Python, naming, docstrings
-  types.md                           # Type annotations and project type conventions
+  types.md                           # Type annotations
   correctness.md                     # Bugs, removed behavior, callers, error handling
   ml-safety.md                       # Training pipeline safety (forward, Lightning, config)
   data-safety.md                     # Data pipeline safety (DataLoader, transforms, timm)
   bigquery-sql.md                    # BigQuery SQL safety, cost, and correctness
+  docs.md                            # Documentation claims, citations, rules, rendering
+  severity.md                        # The high/medium/low scale every finding is labelled with
 scripts/
   build.sh                           # Generates dist/ from fragments/
   install-skills.sh                  # Runs build.sh, then symlinks to agent locations

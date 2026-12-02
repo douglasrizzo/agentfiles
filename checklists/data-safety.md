@@ -4,12 +4,6 @@ Scope is everything between raw bytes and the model input tensor — DataLoader
 configuration, image decoding, transforms, normalization, and file validation. Return a
 structured list of findings.
 
-## Read first
-
-Read these sections from the project's `AGENTS.md` / `CLAUDE.md`:
-- **DataLoader best practices**
-- **Type precision** (`if x is None` vs `if not x`)
-
 ## Checks
 
 ### DataLoader multiprocessing
@@ -71,7 +65,7 @@ Read these sections from the project's `AGENTS.md` / `CLAUDE.md`:
 ```
 ## Data Pipeline Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Issue**: <what's wrong>
 - **Risk**: <what could go wrong — memory, corruption, silent failure>
 - **Fix**: <concrete suggestion>

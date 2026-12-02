@@ -78,7 +78,7 @@ finding that lists every location.
 ```
 ## Documentation Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Claim**: <what the text says>
 - **Evidence**: <the code, test, source location or quoted rule that contradicts it, with file:line or page>
 - **Fix**: <the corrected statement, or the change to make>

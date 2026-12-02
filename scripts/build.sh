@@ -76,8 +76,8 @@ mkdir -p "$D"
 
 # ── Review subagents: generate per-tool files from the manifest ────────────────
 # One manifest row (slug, persona, checklists, Claude model, Claude effort,
-# description, and an optional cap on findings, 6 by default) -> four thin pointer
-# subagents: OpenCode md, Claude md, Cursor md, Codex toml.
+# description, and an optional cap on findings reported in full, 6 by default)
+# -> four thin pointer subagents: OpenCode md, Claude md, Cursor md, Codex toml.
 # Each points at its checklists (checklists/<name>.md, or a skill's SKILL.md) as
 # installed for that harness. The generation notice is a YAML/TOML comment so it
 # never leaks into the subagent's system prompt.
@@ -107,10 +107,13 @@ body() {
   done
   printf '\nApply only the checklists and items that fit the files in the diff, and skip items\n'
   printf "the project's linter or type checker already enforces. Do not edit files.\n\n"
-  printf 'Return at most %s findings, most severe first, each with `file:line`, a one-line\n' "$5"
+  printf 'Label each finding high, medium or low by the scale in\n`%s/severity.md`.\n\n' "$3"
+  printf 'Report findings most severe first, each with its label, `file:line`, a one-line\n'
   printf 'summary, and evidence: the exact rule quoted with its source file, or a concrete\n'
-  printf 'failure scenario (input or state, then the wrong result). Leave out anything you\n'
-  printf 'cannot tie to a line. If nothing qualifies, say so.\n'
+  printf 'failure scenario (input or state, then the wrong result). Report at most %s\n' "$5"
+  printf 'findings this way, plus every high past that limit. List the rest, most severe\n'
+  printf 'first, one line each under **Also found**: label, `file:line` and summary. Leave\n'
+  printf 'out anything you cannot tie to a line. If nothing qualifies, say so.\n'
 }
 
 agent_count=0

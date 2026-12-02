@@ -23,19 +23,12 @@ in that case.
 
 7. **Return type completeness** — functions that raise `NotImplementedError` should have a return type annotation. Functions with `return None` in early branches should be annotated accordingly.
 
-## Project-specific rules
-
-From the project's `AGENTS.md` / `CLAUDE.md`:
-- Built-in generics over `typing` imports: `list[str]`, `dict[str, int]`, `tuple[int, int]`
-- `TYPE_CHECKING` for type-only imports to avoid circular imports
-- `ANN401` (use of `Any`) is allowed where necessary — note it but don't flag it as an error if justified
-
 ## Output format
 
 ```
 ## Type Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Issue**: <what's wrong>
 - **Why**: <why it matters>
 - **Suggestion**: <concrete fix direction>

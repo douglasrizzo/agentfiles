@@ -12,8 +12,6 @@ code that constructs or executes queries. Return a structured list of findings.
 
 ## Checks
 
-### 🔴 Critical
-
 1. **String interpolation in query construction** — flag f-strings (`f"..."`), `.format()`, `%`, or string concatenation used to inject values into SQL that is then passed to `client.query()`. Dynamic values must use `@parameter` placeholders with `QueryJobConfig(query_parameters=[...])`. The one exception is table names in configuration (not user input) — note it but don't block.
 
 2. **`SELECT *` on non-trivial tables** — flag `SELECT *` in production queries. BigQuery is a columnar store and bills by bytes read. `SELECT *` forces a full scan of all columns. Exception: `EXPORT DATA` statements or explicit table copies. Suggest listing only the columns actually needed.
@@ -22,8 +20,6 @@ code that constructs or executes queries. Return a structured list of findings.
 
 4. **`EXECUTE IMMEDIATE` with `CONCAT` and user input** — flag dynamic SQL that concatenates user-controlled values into the SQL string. Use `USING @param` with `EXECUTE IMMEDIATE` instead.
 
-### 🟠 High
-
 5. **`LIMIT` without `ORDER BY`** — flag `LIMIT` or `LIMIT ... OFFSET` without a corresponding `ORDER BY` clause. BigQuery is parallel — without ordering, `LIMIT` returns an arbitrary, non-deterministic subset of rows.
 
 6. **Bare `UNION` instead of `UNION ALL`** — flag bare `UNION` (no `ALL` or `DISTINCT` qualifier). `UNION` implicitly deduplicates across all result rows with a full sort/shuffle. Use `UNION ALL` unless deduplication is explicitly required.
@@ -31,8 +27,6 @@ code that constructs or executes queries. Return a structured list of findings.
 7. **Missing `maximum_bytes_billed`** — in Python code, flag `QueryJobConfig` without `maximum_bytes_billed` for queries that accept user-provided parameters, dates, or IDs. This is the only defense against runaway query costs.
 
 8. **`CROSS JOIN UNNEST` on large arrays without filtering** — flag `CROSS JOIN UNNEST(large_array)` that multiplies rows without a downstream `WHERE` filter close to the unnest. `CROSS JOIN UNNEST` also silently drops rows with empty arrays — if those rows matter, `LEFT JOIN UNNEST` is needed.
-
-### 🟡 Medium
 
 9. **Unconstrained wildcard table queries** — flag `FROM dataset.*` or `FROM dataset.table_*` without a `WHERE _TABLE_SUFFIX BETWEEN ...` clause. Scanning all tables in a dataset is expensive and fragile.
 
@@ -47,8 +41,6 @@ code that constructs or executes queries. Return a structured list of findings.
 14. **Inconsistent project IDs** — in Python code, flag `bigquery.Client(project=...)` that uses a different project than the rest of the codebase. The project ID should come from one config value or constant.
 
 15. **Duplicate query logic** — flag the same `CASE` expression or CTE pattern appearing in multiple files. Label definitions and shared row filters are common duplication targets.
-
-### 🟢 Low
 
 16. **Unqualified table references** — flag `FROM table` without a dataset prefix. Prefer `FROM project.dataset.table` for cross-project queries.
 
@@ -65,12 +57,10 @@ code that constructs or executes queries. Return a structured list of findings.
 ```
 ## BigQuery SQL Issues
 
-### <file>:<line> — <severity> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Issue**: <what's wrong with the specific query or call site>
 - **Risk**: <cost, correctness, or safety impact>
 - **Fix**: <concrete suggestion, show the corrected pattern>
 ```
-
-Severity: `critical`, `high`, `medium`, `low`.
 
 If no issues found: `## BigQuery SQL Issues\n\nNo issues found.`

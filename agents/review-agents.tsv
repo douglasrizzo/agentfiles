@@ -1,4 +1,4 @@
-# slug	persona	checklists (checklists/<name>.md, or a skill name; comma-separated)	claude model	claude effort	description	max findings (optional; default 6)
+# slug	persona	checklists (checklists/<name>.md, or a skill name; comma-separated)	claude model	claude effort	description	max findings reported in full (optional; default 6)
 review-quick	Quick Reviewer	conventions,python,types	sonnet	low	Quick diff-only review: project conventions, comments, speculative code, naming, Python idioms, docstring accuracy, type semantics. Spawned by the review-code skill.
 review-correctness	Correctness Reviewer	correctness	opus	medium	Correctness review of a diff: line-level bugs, removed behavior, broken callers, error-handling breadth, re-runs, tests, security at boundaries. Spawned by the review-code skill.
 review-domain	ML and Data Safety Reviewer	ml-safety,data-safety,bigquery-sql	opus	medium	Training-pipeline, data-pipeline, and BigQuery SQL safety review, applying only the checklists the diff touches. Spawned by the review-code skill.

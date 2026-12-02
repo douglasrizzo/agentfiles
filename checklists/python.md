@@ -56,7 +56,7 @@ in that case.
 ```
 ## Style Issues
 
-### <file>:<line> — <category>
+### <file>:<line> — <high|medium|low> — <category>
 - **Issue**: <what's wrong>
 - **Fix**: <concrete suggestion>
 ```

@@ -26,7 +26,7 @@ finding needs a concrete failure scenario: the input or state, and what goes wro
 ```
 ## Correctness Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Failure**: <input or state> → <wrong result or crash>
 - **Confidence**: confirmed (the code shows it) | plausible (depends on runtime state; say what would confirm it)
 ```

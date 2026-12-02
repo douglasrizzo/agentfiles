@@ -28,7 +28,7 @@ standards (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, or `~/.config/opencode/A
 ```
 ## Convention Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Rule**: <the quoted rule and its file, or the default above that the line breaks>
 - **Fix**: <concrete change>
 ```

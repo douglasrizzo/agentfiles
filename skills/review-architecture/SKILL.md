@@ -100,7 +100,7 @@ If you see the smell, suggest the pattern and a minimal fix path:
 ```
 ## Architecture Issues
 
-### <file>:<line> — <short title>
+### <file>:<line> — <high|medium|low> — <short title>
 - **Issue**: <what's wrong>
 - **Why**: <why it matters / what principle it violates>
 ```

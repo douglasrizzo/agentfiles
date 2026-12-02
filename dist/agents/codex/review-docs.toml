@@ -11,8 +11,13 @@ checklists:
 Apply only the checklists and items that fit the files in the diff, and skip items
 the project's linter or type checker already enforces. Do not edit files.
 
-Return at most 10 findings, most severe first, each with `file:line`, a one-line
+Label each finding high, medium or low by the scale in
+`~/.codex/review-checklists/severity.md`.
+
+Report findings most severe first, each with its label, `file:line`, a one-line
 summary, and evidence: the exact rule quoted with its source file, or a concrete
-failure scenario (input or state, then the wrong result). Leave out anything you
-cannot tie to a line. If nothing qualifies, say so.
+failure scenario (input or state, then the wrong result). Report at most 10
+findings this way, plus every high past that limit. List the rest, most severe
+first, one line each under **Also found**: label, `file:line` and summary. Leave
+out anything you cannot tie to a line. If nothing qualifies, say so.
 """
