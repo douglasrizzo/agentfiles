@@ -303,9 +303,11 @@ reader has no way to decode them.
   the reader has already seen a different comment.
 - **Tag intent in plain language, not severity codes:** `Blocking:` for
   must-fix-before-merge, `Suggestion:` for worth doing but not blocking,
-  `Nit:` for style/optional/informational. This keeps the *summary*
-  comment as the place for overall prioritization, while each inline
-  comment stays focused on its specific issue.
+  `Nit:` for style/optional/informational. From a **review-code** report:
+  **Must fix** is `Blocking:`, **Should fix** is `Suggestion:`, and
+  **Consider** is `Nit:`. This keeps the *summary* comment as the place
+  for overall prioritization, while each inline comment stays focused on
+  its specific issue.
 - **Use suggestion blocks** (` ```suggestion `) for unambiguous one-line
   mechanical fixes so the author can apply them with one click, instead
   of describing the fix in prose.

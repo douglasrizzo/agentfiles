@@ -106,11 +106,9 @@ checked out.
 
 ## 4b. Someone else's PR: report
 
-Never edit the PR's branch. Group the findings as **Must fix** (correctness, security,
-missing tests for new behavior, documentation that contradicts the code), **Should fix**
-(design, DRY, conventions), and **Consider** (minor); each finding keeps its label inside its
-group. Present them to the user; post only on request, through **pr-post** (pending review by
-default).
+Never edit the PR's branch. Group the findings by label: high as **Must fix**, medium as
+**Should fix**, and low as **Consider**. Present them to the user; post only on request,
+through **pr-post** (pending review by default).
 
 ## 5. Close
 
