@@ -1,3 +1,6 @@
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks without their own stages would otherwise also run on the commit message.
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
@@ -7,3 +10,18 @@ repos:
         language: system
         pass_filenames: false
         files: ^(fragments/.*|scripts/build\.sh)$
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  # Blocks work or personal identifiers that are not secrets, so gitleaks misses them, in
+  # staged files, the commit's author and committer, and its message. See the script.
+  - repo: local
+    hooks:
+      - id: private-patterns
+        name: block private identifiers
+        language: unsupported_script
+        entry: hooks/check-private-patterns.sh
+        types: [text]
+        always_run: true
+        stages: [pre-commit, commit-msg]
