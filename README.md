@@ -131,7 +131,9 @@ This installs the `pre-commit` and `commit-msg` hooks:
   `.git/info/private-patterns` for one clone, and
   `${XDG_DATA_HOME:-~/.local/share}/private-patterns` for every repo on the machine. Each
   holds one extended regex per line, matched case-insensitively, with `#` starting a
-  comment. With neither file present, the hook passes.
+  comment. With neither file present, the hook passes, except for commits by the owner's
+  GitHub identity: those fail while the shared file is missing, so a machine without the
+  list cannot let them through unchecked.
 
 GitHub Actions also rebuilds `dist/` on pushes and pull requests and fails if the
 generated files are out of date.

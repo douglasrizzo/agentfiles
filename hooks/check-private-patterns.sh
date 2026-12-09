@@ -5,13 +5,23 @@
 # ${XDG_DATA_HOME:-~/.local/share}/private-patterns shared by every repo on the machine.
 # Neither is inside a working tree, so the patterns are never committed. Each holds one
 # extended regex per line, matched case-insensitively, with # starting a comment.
+# Commits by the owner's GitHub identity fail while the shared file is missing.
 set -uo pipefail
+
+shared="${XDG_DATA_HOME:-$HOME/.local/share}/private-patterns"
+# Without the shared list, the owner's commits would pass unchecked and nothing would say
+# so. Anyone else, CI included, can commit without it.
+owner='douglasrizzo@users.noreply.github.com'
+if [[ ! -e $shared && ! -L $shared ]] &&
+	git var GIT_COMMITTER_IDENT 2>/dev/null | grep -qiF "$owner"; then
+	echo "missing $shared: commits by $owner are checked against it, so restore it first" >&2
+	exit 2
+fi
 
 # Each file is read on its own, so a file without a final newline cannot fuse its last
 # line with the next file's first one.
 patterns=""
-for f in "$(git rev-parse --git-common-dir)/info/private-patterns" \
-	"${XDG_DATA_HOME:-$HOME/.local/share}/private-patterns"; do
+for f in "$(git rev-parse --git-common-dir)/info/private-patterns" "$shared"; do
 	[[ -e $f || -L $f ]] || continue
 	# A list that exists but cannot be read must not let commits through unchecked.
 	if [[ ! -f $f || ! -r $f ]]; then
