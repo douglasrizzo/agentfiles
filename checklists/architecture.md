@@ -1,14 +1,3 @@
----
-name: review-architecture
-description: >-
-  Checklist for reviewing module organization, DRY, thin entrypoints, single
-  responsibility, YAGNI, extraction discipline, design-pattern appropriateness, and
-  training/serving parity — plus a catalog of Python/ML patterns (Strategy, registry,
-  factory, callbacks, adapters) and when to apply them proactively vs after smells. Use when
-  reviewing structure/patterns, when designing or refactoring a non-trivial feature, or when
-  review-code or its review-design subagent delegates.
----
-
 # Review architecture and design patterns
 
 Read the project's `AGENTS.md` / `CLAUDE.md` for layout conventions, then examine the diff
@@ -42,7 +31,7 @@ Read `AGENTS.md` / `CLAUDE.md` from the project root for:
 
 8. **`forward()` vs `training_step()` separation** — `forward()` is for inference/prediction and should only contain the model's forward pass. Training logic (loss computation, metrics, logging) belongs in `training_step`. Flag training logic in `forward()` that should be in `training_step`.
 
-9. **Extraction discipline** — per `AGENTS.md`, extract a helper "when a function is too long and splits naturally, or when the logic is reused." Flag violations in both directions:
+9. **Extraction discipline** — per the engineering standards (`CLAUDE.md` or `AGENTS.md`), extract a helper "when a function is too long and splits naturally, or when the logic is reused." Flag violations in both directions:
     - **Over-extraction**: a private function (~5 lines or fewer) called exactly once with no meaningful docstring or readability benefit — it should be inlined. Premature abstraction adds indirection without reducing conceptual load.
     - **Under-extraction**: a public function with no external callers — it should be made private (`_` prefix). Scan imports across the package and outside callers to confirm. Do NOT suggest inlining public functions; `_`-prefix them instead so the API surface stays deliberate.
 

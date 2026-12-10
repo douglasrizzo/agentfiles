@@ -160,9 +160,9 @@ install_opencode() {
   mkdir -p "$HOME/.config/opencode"
   ln -sf "$repo_root/dist/AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
 
-  # Agents → ~/.config/opencode/agents/  (hand-written prose agents + generated review-*)
+  # Agents → ~/.config/opencode/agents/  (generated review-* subagents)
   install_agents "$repo_root" "$HOME/.config/opencode/agents" \
-    "$repo_root"/agents/*.md "$repo_root"/dist/agents/opencode/*.md
+    "$repo_root"/dist/agents/opencode/*.md
 
   # Skills → ~/.agents/skills/ (shared with Cursor)
   install_skills "$repo_root" "$HOME/.agents/skills"
@@ -172,7 +172,7 @@ install_opencode() {
 
   echo "Installed for OpenCode:"
   echo "  ~/.config/opencode/AGENTS.md → dist/AGENTS.md"
-  echo "  ~/.config/opencode/agents/ → $(ls "$repo_root"/agents/*.md "$repo_root"/dist/agents/opencode/*.md 2>/dev/null | wc -l | tr -d ' ') agent(s)"
+  echo "  ~/.config/opencode/agents/ → $(ls "$repo_root"/dist/agents/opencode/*.md 2>/dev/null | wc -l | tr -d ' ') agent(s)"
   echo "  ~/.agents/skills/<skill> × $(ls -d "$repo_root"/skills/*/ | wc -l | tr -d ' ')"
   echo "  ~/.agents/review-checklists → checklists/"
 }

@@ -22,7 +22,7 @@ Each depth includes the ones above it.
 |---|---|---|---|---|
 | `quick` | `review-quick` | conventions, python, types | The diff and the project's instruction files | Every code change, before it is called done or committed |
 | `standard` | + `review-correctness`, `review-domain`, `review-docs` | + correctness; ml-safety, data-safety, bigquery-sql; docs | + enclosing functions, callers, tests; for docs, the code, tests and sources they describe | Before opening a PR; default when reviewing a PR |
-| `deep` | + `review-design` | + the **review-architecture** skill | + the rest of the repository | When asked, or for large or risky diffs (new modules, data or serving paths) |
+| `deep` | + `review-design` | + architecture | + the rest of the repository | When asked, or for large or risky diffs (new modules, data or serving paths) |
 
 - Use the depth the user names; otherwise pick it from the **When** column.
 - **Skip a depth already run in this session** on the same commit with no edits since, and
@@ -98,7 +98,7 @@ checked out.
   working tree, or nothing when the tree is clean (then use `HEAD`'s sha).
 - Fix the accepted findings in small steps; get confirmation on the **ask** items first.
 - Update tests for changed behavior. If the reviewed code has no tests, note it as a
-  follow-up (use **test-write** if the user asks).
+  follow-up, and write them if the user asks.
 - Rerun the tests, linter, and type checker.
 - **Review the fixes once.** Spawn `review-quick` on `git diff <reviewed state>` plus any
   files the fixes added. Triage its findings and fix the accepted ones without another review

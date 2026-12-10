@@ -113,7 +113,6 @@ the groups after it. If the user has described the groupings, follow them.
 - **Never use `--no-verify`**: if a hook blocks a commit, fix the root cause.
 - **Never rewrite history** to tidy it: no amending, rebasing, reordering or squashing of earlier
   commits unless the user explicitly asks.
-- **Never force-push**.
 - **Do not push** unless the user explicitly asks.
 - **Untracked files**: stage them only if they belong to the task being committed. Ask about
   untracked files that do not.

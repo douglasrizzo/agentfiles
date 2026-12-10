@@ -55,23 +55,5 @@ If there is **nothing to commit** (clean tree), still create the branch and push
 
 ## Safety checks
 
-- Do **not** force-push unless the user explicitly asks.
 - If on **main/master** with uncommitted work and they want a new branch, branching first preserves work on the new branch (same as `switch -c`).
 - If **multiple remotes**, default to `origin` unless they specify.
-
-## Quick reference commands
-
-```bash
-# Branch only
-git switch -c feat/my-feature
-
-# Staged-only commit then push
-git commit -m "feat: short description"
-git push -u origin feat/my-feature
-
-# Include unstaged tracked files (review status first)
-git add -u
-git add path/to/new/file
-git commit -m "feat: short description"
-git push -u origin feat/my-feature
-```

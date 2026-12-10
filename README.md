@@ -45,9 +45,6 @@ hooks/
   cursor-after-file-edit.sh          # Cursor afterFileEdit hook: ruff format on .py edits
   check-private-patterns.sh          # pre-commit hook: blocks private identifiers
 agents/                              # Agent source
-  ask.md                             # Q&A / brainstorming agent (OpenCode only)
-  research.md                        # Literature search and synthesis (OpenCode only)
-  searcher.md                        # Fast web search worker (OpenCode only)
   review-agents.tsv                  # Manifest: one row per review subagent (slug,
                                      #   persona, checklists, Claude model and effort,
                                      #   description) → generates dist/agents/
@@ -60,33 +57,23 @@ checklists/                          # Review checklists read by the review-* su
   data-safety.md                     # Data pipeline safety (DataLoader, transforms, timm)
   bigquery-sql.md                    # BigQuery SQL safety, cost, and correctness
   docs.md                            # Documentation claims, citations, rules, rendering
+  architecture.md                    # Module org, DRY, YAGNI, serving parity + patterns
   severity.md                        # The high/medium/low scale every finding is labelled with
 scripts/
   build.sh                           # Generates dist/ from fragments/
   install-skills.sh                  # Runs build.sh, then symlinks to agent locations
 skills/                              # Grouped by usage; the prefix is the category
   review-code/                       # Orchestrator: tiered review of a branch or PR
-  review-architecture/               # Module org, DRY, YAGNI, serving parity + patterns
-  test-write/                        # Add or extend tests with ML-specific guidance
-  test-hypothesis/                   # Generate and refine property-based tests
-  test-mutation/                     # Run mutmut and add tests to kill survivors
-  plan-create/                       # Create a multi-phase .plans/ directory
-  plan-next/                         # Implement the next phase from .plans/
-  plan-review/                       # Reconcile .plans/ with current repo state
   pr-open/                           # Draft and open a pull request via gh
   pr-post/                           # Post a PR review (summary or inline) via gh
   git-branch/                        # Create a branch with optional commit + push
   git-commit/                        # Commits that pass pre-commit
-  build-feature/                     # Plan, place, DRY-check, implement, validate
-  build-bootstrap/                   # Scaffold a new Python repo
 ```
 
-Skills are grouped by a category prefix: `review-` (code review), `test-` (testing),
-`plan-` (multi-phase `.plans/` workflow), `pr-` (pull-request ops), `git-` (local version
-control), and `build-` (authoring code). The review checklists are plain files in
-`checklists/`, not skills, so they never trigger on their own or crowd the skill list;
-`review-architecture` stays a skill because its Patterns reference also guides design.
-`review-code` runs the checklists at three cumulative depths:
+Skills are grouped by a category prefix: `review-` (code review), `pr-` (pull-request ops)
+and `git-` (local version control). The review checklists, `architecture.md` included, are
+plain files in `checklists/`, not skills, so they never trigger on their own or crowd the
+skill list. `review-code` runs the checklists at three cumulative depths:
 
 | Depth | Subagent added | Checklists | Claude model / effort |
 |---|---|---|---|
@@ -146,7 +133,7 @@ generated files are out of date.
 
 Installs:
 - `~/.config/opencode/AGENTS.md` — engineering standards + Python + Context7
-- `~/.config/opencode/agents/` — agent definitions (ask, and future subagents)
+- `~/.config/opencode/agents/` — the generated `review-*` subagents
 - `~/.agents/skills/<skill>/` — one directory symlink per skill (shared with Cursor)
 - `~/.agents/review-checklists` — symlink to `checklists/` (shared with Cursor)
 
@@ -184,8 +171,7 @@ keeps only `PATH`, functions, aliases and options, so set `PATH` in `~/.bash_pro
 Claude Code gets native `review-*` subagents (read-only, generated from
 `agents/review-agents.tsv`) that read their checklists from `~/.claude/review-checklists`.
 The `review-code` skill spawns the subagents for the chosen depth in parallel, then verifies
-and triages their findings. The prose agents (`ask`/`research`/`searcher`) remain
-OpenCode-only.
+and triages their findings.
 
 ### Codex (global, one-time)
 
@@ -284,20 +270,7 @@ To rebuild `dist/` without reinstalling:
 
 The always-on rules apply to every session. Skills are invoked by the agent when your
 task matches their description, or you can name a skill explicitly (e.g. "use the
-build-feature skill"). Agent definitions under `agents/` become selectable agents
-in OpenCode.
-
-## Defaults (build-bootstrap)
-
-| Topic | Default |
-|---|---|
-| Python | Second-latest stable release |
-| Package manager | uv |
-| Layout | `src/<package>/` |
-| Linter / formatter | Ruff |
-| Type checker | ty |
-| Docstrings | Google style |
-| Tests | pytest |
+pr-open skill").
 
 ## Design philosophy
 

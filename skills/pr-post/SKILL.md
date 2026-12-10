@@ -269,14 +269,20 @@ page but not the inline threads, check:
 
 `gh api` converts `-F` (typed) values to JSON automatically:
 
+- a value starting with `@` → the contents of that file (`@-` reads stdin)
 - `true`, `false`, `null` → JSON literals
 - integers → JSON numbers
-- everything else → JSON strings
+- everything else → JSON strings, with `{owner}`, `{repo}` and `{branch}` filled in
 
-`-f` (raw) always sends the value as a JSON string.
+`-f` (raw) always sends the value as a JSON string, unchanged.
 
-Use `-F` for `line`, `start_line`, and other numeric fields.
-Use `-f` for `body`, `path`, and `side` (strings).
+Use `-f` for top-level strings such as the review `body`. Inside the `comments[]`
+array, pass every field with `-F`: `gh` applies all `-f` fields before all `-F`
+fields, so mixing the two in an array attaches a comment's `line` to the wrong
+comment. `-F` turns `line` and `start_line` into the numbers the API needs and
+leaves `path`, `side` and ordinary text as strings. When a comment body starts
+with `@`, is only a number, or contains `{owner}`, `{repo}` or `{branch}`, build
+the payload as JSON and send it with `--input` instead.
 
 Nested arrays use bracket syntax:
 ```
